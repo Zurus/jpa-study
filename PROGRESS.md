@@ -1,7 +1,7 @@
 # PROGRESS — jpa-lab
 
-> Рабочее состояние проекта. Последнее обновление — после создания темы 19
-> (19-transactions) по явному запросу.
+> Рабочее состояние проекта. Последнее обновление — после создания темы 22
+> (22-second-level-cache) по явному запросу.
 
 ## Текущий статус
 
@@ -15,12 +15,12 @@
   тест вызывает его отражённо через `TaskTestSupport`.
 - `answers/`: не создаётся и не заполняется.
 
-## Состояние (после аудита и создания тем 13–19)
+## Состояние (после аудита и создания тем 13–22)
 
-- Текущий охват: 19 тем (01–19), по 10 заданий = 190 заданий и 190
-  заранее созданных unit-тестов; пакеты тестов `com.example.jpalab.tasks.t01`…`t19`.
+- Текущий охват: 22 темы (01–22), по 10 заданий = 220 заданий и 220
+  заранее созданных unit-тестов; пакеты тестов `com.example.jpalab.tasks.t01`…`t22`.
 - Тестовые классы: `src/test/java/com/example/jpalab/tasks/<тема>/TASK01Test.java`…`TASK10Test.java`;
-  пакеты Java `com.example.jpalab.tasks.t01`…`t19`.
+  пакеты Java `com.example.jpalab.tasks.t01`…`t22`.
 - Стартовый код: сущности `Product` / `Category` / `Tag` (у `Product` —
   `tags: Set<String>` и `attributes: Map<String,String>` через
   `@ElementCollection`, тема 15, и `productTags: Set<Tag>` — владелец
@@ -33,21 +33,33 @@
   (PERCENT/FIXED), `Offer` (таблица `offer`: `basePrice` —
   `@Embedded Money`, `status` — `@Enumerated(STRING)`, `discountType`
   — без аннотаций; у `Product` — `status: ProductStatus`),
-  `ProductRepository`
-  (JpaRepository + JpaSpecificationExecutor + findByCategory +
-  ProductSummary), пустые `CategoryRepository`, `TagRepository`,
-  `OfferRepository`, сервисы-заготовки
+  `ProductRepository` (JpaRepository + JpaSpecificationExecutor +
+  findByCategory + ProductSummary), пустые `CategoryRepository`,
+  `TagRepository`, `OfferRepository`, `BookRepository` (тема 22),
+  сущность `Book` (тема 22: `id`/`title`/`price`, `genres: Set<String>`
+  — LAZY `@ElementCollection`, таблица `book_genres`; без `@Cache`),
+  сервисы-заготовки
   (`ProductService`, `ProductLifecycleService`, `ProductVersioningService`,
   `ProductCriteriaService`, `ProductElementCollectionService`,
   `ProductTagService`, `ProductHierarchyService`, `OfferService`).
 - Стартовые методы в репозиториях, раскрывающие решения, удалены
   (в т.ч. «примерные» методы и 14 legacy-тестов, их использующих).
-- Все 190 тестов отрабатывают модель «красный до / зелёный после»:
-  в базовом состоянии все 190 красные («Задание не реализовано»).
+- Все 220 тестов отрабатывают модель «красный до / зелёный после»:
+  в базовом состоянии все 220 красные («Задание не реализовано»);
+  тема 20 дополнительно проверена «зелёным»: с эталонной реализацией
+  (временно добавленной в src/main и затем удалённой) все 10 тестов
+  зелёные, стабильно в 3 повторных прогонах; тема 21 проверена
+  аналогично: с эталонным `ProductCacheService` (временно в src/main,
+  затем удалён) все 10 тестов зелёные, стабильно в 2 прогонах;
+  тема 22 проверена аналогично: с эталонным `BookCacheService` +
+  `@Cache` на `Book` (временно в src/main, затем удалены) все 10
+  тестов зелёные, стабильно в 2 прогонах, плюс прогон
+  промежуточного состояния (READ_WRITE, до задания 08): задачи 01–07
+  и 09–10 зелёные, задача 08 красная (AccessType ≠ TRANSACTIONAL).
 - Все `tasks/*/README.md` и `TASK-XX.md` в одном формате: стартовый код,
   точная команда `mvn -Dtest=<класс>#<метод>`, критерий приёмки,
   подсказка без решения.
-- `verify-links.sh` проверяет все 190 ссылок на тесты: ошибок 0.
+- `verify-links.sh` проверяет все 220 ссылок на тесты: ошибок 0.
 
 ## Темы (текущий охват)
 
@@ -270,12 +282,138 @@ savepoints (JpaDialect), Hibernate 6 не имеет `Session.savepoint`,
 managed-сущности в readOnly-транзакции молча не записывается
 (без исключения), `persist` в ней работает.
 
+### 20. Пессимистичная блокировка (10)
+Студенческий артефакт: `ProductRepository#findByNamePessimisticWrite(String)`
+и `#findByNamePessimisticRead(String)` (`@Lock` + `@Query`, задания 01–02)
++ методы `ProductService`: `reserveStock(Long, int)` (06),
+`lockProduct(Long)` (07), `adjustStockLocked(Long, int)` (09),
+`transferStockLocked(Long, Long, int)` (10); задания 03–05 и 08
+используют методы 01–02 (отдельных артефактов нет). Все тесты —
+`@SpringBootTest` и НЕ транзакционные: конкурентные участники —
+`TransactionTemplate` (автоконфигурированный `PlatformTransactionManager`)
+и отдельные потоки, состояние БД — native-SELECT. Ловушки проверены
+эмпирически: без `@Lock` (01–02), обычный `findById` вместо блокировки
+(03, 05), `reserveStock` без блокировки (06 — перепродажа/конфликт
+версий), `lockProduct` без блокировки (07 — нет жертвы deadlock),
+`adjustStockLocked` без блокировки (09 — сценарий B повторяет наивный),
+порядок блокировок «отсюда-туда» от аргументов (10 — deadlock
+`CannotAcquireLockException`). Важные факты стека (проверены
+экспериментально): диалект H2 в Hibernate 6.4 генерирует
+`SELECT ... FOR UPDATE` и для `PESSIMISTIC_WRITE`, и для
+`PESSIMISTIC_READ` (у H2 нет `FOR SHARE`) — два `PESSIMISTIC_READ`
+одной строки блокируют друг друга (08); `@Lock` Spring Data 3.2 не
+имеет параметра таймаута, H2 не генерирует `NOWAIT`/`WAIT`
+(`Dialect.supportsNoWait() = false`) — таймаут блокировки даёт сама H2:
+DEFAULT_LOCK_TIMEOUT ~2 c суммарно (строка ~1 c + таблица ~1 c),
+SQLState `HYT00`, code `50200`, «Timeout trying to lock table»; после
+50200 HikariCP помечает соединение сломанным, откат не удаётся, на
+границе Spring — `JpaSystemException: Unable to rollback against JDBC
+Connection` (04); deadlock в H2 — SQLState `40001`, жертву (любую из
+транзакций) выбирает H2, на границе Spring —
+`CannotAcquireLockException`, соединение не ломается (07, 10);
+блокировки строковые — другая строка не блокируется (05). `@Version`
+не является средством решения: задание 09 показывает контраст — наивный
+конкурентный апдейт падает на версии (`ObjectOptimisticLockingFailureException`,
+потерянное приращение), заблокированный — сериализован (оба приращения
+записаны).
+
+### 21. First-level cache (10)
+Студенческий артефакт: `@Service com.example.jpalab.service.ProductCacheService`
+(стартового кода в репо нет — создаёт студент: `@Service` +
+`@PersistenceContext EntityManager`, 10 публичных `@Transactional`
+методов, REQUIRED — присоединяются к транзакции теста):
+`loadProductTwice(Long)` (01 — два find по id, одна инстанция, 1 SQL);
+`loadManagedById(Long)` (02 — managed-загрузка по id); `changePriceInContext(Long, BigDecimal)`
+(03 — dirty-сущность живёт в PC: из PC новое значение без SQL,
+из другого соединения до commit — старое); `reloadAfterClear(Long)`
+(04 — find → clear → find, 2 SELECT, новая инстанция);
+`reloadAfterDetach(Long)` (05 — find → detach → изменение
+detached → find, изменение теряется); `refreshAfterChange(Long)`
+(06 — find → изменение → refresh, изменение отброшено, UPDATE нет);
+`rereadInSameContext(Long)` (07 — find; «долгая» транзакция и
+внешний коммит строит тест: повторный find — 0 SQL и stale-значение);
+`clearAndReload(Long)` (08 — clear → find, видит внешний commit,
+новая инстанция, 1 SELECT; накопительное: сетап через метод 07);
+`flushKeepsEntityManaged(Long, BigDecimal)` (09 — find → изменение →
+flush → find: 1 SELECT + 1 UPDATE, сущность остаётся managed);
+`readSharedCategoryName(Long, Long)` (10 — два товара одной LAZY-
+категории: 3 SELECT, одна инстанция категории). Все тесты —
+`@SpringBootTest` и НЕ транзакционные: реальная транзакция — через
+`TransactionTemplate`, количество SQL — Hibernate Statistics
+(`em.unwrap(Session.class).getSessionFactory().getStatistics()`,
+`getPrepareStatementCount()`, `clear()` перед окном замера);
+«внешний commit» — JdbcTemplate на отдельном autocommit-соединении
+пула (JDBC не проходит через Hibernate и в статистику не попадает).
+Ловушки проверены эмпирически: JPQL-запрос вместо find (01 — 2 SQL);
+clear внутри метода (02 — повторный find в тесте читает заново);
+clear после изменения (03 — инстанция не в PC, `isSameAs` падает);
+без clear (04 — 1 SELECT); мутация managed-сущности вместо detach
+(05 — изменение записывается, цена не исходная); без refresh (06 —
+вернуто изменённое значение, UPDATE закоммичен); clear внутри метода
+(07 — новая инстанция с новым значением вместо stale-кэша); без clear
+(08 — stale-инстанция и 0 SQL); без flush (09 — 1 SQL в окне);
+flush + clear + reload (09 — 3 SQL вместо 2). Важные факты стека
+(проверены экспериментально): короткозамыкание по identity map даёт
+ТОЛЬКО загрузка по id (`em.find` / `Session.get` / `findById`);
+JPQL- и native-запросы сущность всегда выполняют реальный SELECT, но
+маппят строку на инстанцию из PC (одна ссылка на все формы загрузки,
+02); dirty-изменение до commit не видно из другого соединения
+(H2 READ COMMITTED), но видно из любого «чтения» того же PC без SQL
+(03); `em.flush()` записывает UPDATE, но НЕ сбрасывает PC (09);
+`em.refresh()` перезаписывает поля из БД и отбрасывает dirty-
+состояние (06); общая LAZY-ассоциация инициализируется одним
+SELECT'ом, у двух сущностей это одна инстанция (10).
+
+### 22. Second-level cache (10)
+Студенческий артефакт: `@Cache(usage = ...)`-аннотации на `Book`
+(сущность — задачи 01–04, 07–10; поле `genres` — с задачи 05; смена
+strategies на `TRANSACTIONAL` — задача 08) + `@Service
+com.example.jpalab.service.BookCacheService` (стартового кода в репо
+нет — создаёт студент: `@Service` + `@PersistenceContext EntityManager`,
+9 публичных `@Transactional`-методов): `findById(Long)` (01);
+`updatePrice(Long, BigDecimal)` (02 — UPDATE перезаписывает запись SLC
+«на месте»: следующий find 0 SQL с новым значением); `deleteBook(Long)`
+(03 — DELETE удаляет запись: следующий find 1 SELECT, null);
+`isBookCached(Long)` (04 — внешний JDBC-UPDATE не виден: 0 SQL со
+старым значением, запись в регионе); `genresOf(Long)` (05 — `@Cache`
+на коллекции: первый доступ 2 SQL, повторный 0 SQL);
+`addGenre(Long, String)` (06 — изменение коллекции инвалидирует запись:
+перечитывание 1 SQL с новым содержимым); `evictBook(Long)`
+(07 — evict одной записи: следующий find 1 SQL, ещё следующий 0 SQL);
+задача 08 без нового метода — смена `usage` на `TRANSACTIONAL`,
+проверка через `EntityPersister` → `getCacheAccessStrategy()
+.getAccessType()`; `evictAllBookEntries()` (09 — evict всего региона:
+containsEntity=false, перечитывание 2 книг — 2 промаха региона);
+`resetToDatabaseState(Long)` (10 — evict + find: устаревшее значение
+после внешнего JDBC-UPDATE, перечитывание актуального, повторный hit).
+Все тесты — `@SpringBootTest` и НЕ транзакционные: реальная транзакция —
+через `TransactionTemplate`, количество SQL — Hibernate Statistics,
+регионы — `getSecondLevelCacheRegionNames()` /
+`getCacheRegionStatistics(name)` (put/hit/miss); «внешний commit» —
+JdbcTemplate (JDBC не проходит через Hibernate и в статистику не
+попадает). Ловушки проверены эмпирически: без `@Cache` на сущности
+(01 — 2 SELECT), UPDATE без перезаписи записи (02 — stale-цена),
+без инвалидации при DELETE (03 — find без SQL вместо 1), без `@Cache`
+на коллекции (05 — 1 SELECT вместо 0 во второй транзакции),
+READ_WRITE вместо TRANSACTIONAL (08 — AccessType), evict без id (09 —
+нечто выгружается). Важные факты стека (проверены экспериментально):
+в Hibernate 6.4 аннотаций `@Cacheable`/`@CollectionCache` НЕТ — есть
+`@org.hibernate.annotations.Cache(usage = ...)`, `usage` по умолчанию
+`NONE` (голый `@Cache` кэш НЕ включает); провайдер — JCache + Caffeine
+(pom: `hibernate-jcache` + `caffeine:jcache`); запись сущности не
+кладётся при INSERT (первый find — 1 SQL), кладётся при LOAD;
+`jakarta.persistence.Cache` (JPA 3.1) минимален (contains/evict/unwrap) —
+статистику регионов берут из `org.hibernate.stat.Statistics`; метаданные
+кэша — `(SessionFactoryImplementor) sf → getRuntimeMetamodels() →
+getMappingMetamodel().getEntityDescriptor(имя) → hasCache() / 
+getCacheAccessStrategy().getAccessType()`.
+
 ## Проверено командой
 
 ```bash
 cd D:/study/SQLTrain/jpa-lab
-bash verify-links.sh     # 190 ссылок, ошибок 0
-mvn test                 # Tests run: 190, Failures: 187, Errors: 3, Skipped: 0
+bash verify-links.sh     # 220 ссылок, ошибок 0
+mvn test                 # Tests run: 220, Failures: 217, Errors: 3, Skipped: 0
 ```
 
 (3 ожидаемых error — базовая линия тем 17/18: нет таблицы `products_base`
@@ -283,15 +421,13 @@ mvn test                 # Tests run: 190, Failures: 187, Errors: 3, Skipped: 0
 
 ## План (только по явным запросам)
 
-Темы 20–28, по 10 заданий каждая, те же правила (10 тестов заранее,
+Темы 23–29, по 10 заданий каждая, те же правила (10 тестов заранее,
 красный до / зелёный после, формат TASK-XX.md):
 
-20. Полный маппинг коллекций
-21. Querydsl
-22. Продвинутые транзакции: уровни изоляции, long-running
-23. Пессимистические блокировки
-24. Second-level cache
-25. Query cache
-26. Hibernate Event Listeners
-27. Soft delete
-28. Производительность
+23. Полный маппинг коллекций
+24. Querydsl
+25. Продвинутые транзакции: уровни изоляции, long-running
+26. Query cache
+27. Hibernate Event Listeners
+28. Soft delete
+29. Производительность
