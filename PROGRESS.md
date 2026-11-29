@@ -1,7 +1,7 @@
 # PROGRESS — jpa-lab
 
-> Рабочее состояние проекта. Последнее обновление — после создания темы 22
-> (22-second-level-cache) по явному запросу.
+> Рабочее состояние проекта. Последнее обновление — после создания темы 23
+> (23-n-plus-one-solutions) по явному запросу.
 
 ## Текущий статус
 
@@ -15,12 +15,12 @@
   тест вызывает его отражённо через `TaskTestSupport`.
 - `answers/`: не создаётся и не заполняется.
 
-## Состояние (после аудита и создания тем 13–22)
+## Состояние (после аудита и создания тем 13–23)
 
-- Текущий охват: 22 темы (01–22), по 10 заданий = 220 заданий и 220
-  заранее созданных unit-тестов; пакеты тестов `com.example.jpalab.tasks.t01`…`t22`.
+- Текущий охват: 23 темы (01–23), по 10 заданий = 230 заданий и 230
+  заранее созданных unit-тестов; пакеты тестов `com.example.jpalab.tasks.t01`…`t23`.
 - Тестовые классы: `src/test/java/com/example/jpalab/tasks/<тема>/TASK01Test.java`…`TASK10Test.java`;
-  пакеты Java `com.example.jpalab.tasks.t01`…`t22`.
+  пакеты Java `com.example.jpalab.tasks.t01`…`t23`.
 - Стартовый код: сущности `Product` / `Category` / `Tag` (у `Product` —
   `tags: Set<String>` и `attributes: Map<String,String>` через
   `@ElementCollection`, тема 15, и `productTags: Set<Tag>` — владелец
@@ -44,8 +44,8 @@
   `ProductTagService`, `ProductHierarchyService`, `OfferService`).
 - Стартовые методы в репозиториях, раскрывающие решения, удалены
   (в т.ч. «примерные» методы и 14 legacy-тестов, их использующих).
-- Все 220 тестов отрабатывают модель «красный до / зелёный после»:
-  в базовом состоянии все 220 красные («Задание не реализовано»);
+- Все 230 тестов отрабатывают модель «красный до / зелёный после»:
+  в базовом состоянии все 230 красные («Задание не реализовано»);
   тема 20 дополнительно проверена «зелёным»: с эталонной реализацией
   (временно добавленной в src/main и затем удалённой) все 10 тестов
   зелёные, стабильно в 3 повторных прогонах; тема 21 проверена
@@ -55,11 +55,16 @@
   `@Cache` на `Book` (временно в src/main, затем удалены) все 10
   тестов зелёные, стабильно в 2 прогонах, плюс прогон
   промежуточного состояния (READ_WRITE, до задания 08): задачи 01–07
-  и 09–10 зелёные, задача 08 красная (AccessType ≠ TRANSACTIONAL).
+  и 09–10 зелёные, задача 08 красная (AccessType ≠ TRANSACTIONAL);
+  тема 23 проверена аналогично: с эталонной реализацией (методы
+  репозиториев/сервисов, DTO и `@BatchSize(size = 2)` на `Tag.products`
+  — временно в src/main, затем удалены) все 10 тестов зелёные,
+  стабильно в 2 прогонах, плюс полный прогон `mvn test` с эталоном:
+  230 тестов, 217F/3E — ровно базовая линия, регрессий нет.
 - Все `tasks/*/README.md` и `TASK-XX.md` в одном формате: стартовый код,
   точная команда `mvn -Dtest=<класс>#<метод>`, критерий приёмки,
   подсказка без решения.
-- `verify-links.sh` проверяет все 220 ссылок на тесты: ошибок 0.
+- `verify-links.sh` проверяет все 230 ссылок на тесты: ошибок 0.
 
 ## Темы (текущий охват)
 
@@ -408,12 +413,49 @@ READ_WRITE вместо TRANSACTIONAL (08 — AccessType), evict без id (09 �
 getMappingMetamodel().getEntityDescriptor(имя) → hasCache() / 
 getCacheAccessStrategy().getAccessType()`.
 
+### 23. N+1: обнаружение и решения (10)
+Студенческие артефакты: `CategoryRepository#findAllWithProductsJoined`
+(02 — @Query left join fetch, 5 -> 1 SQL, пустая категория остаётся) +
+`findByNameStartingWith(String)` (03 — derived + `@EntityGraph(
+"products")`, предикт и граф одним запросом) +
+`findAllCategoryProductPairs` (09 — плоская open interface проекция
+`dto.CategoryProductPair`, 1 запрос, 4 строки, null-товар у пустой
+категории); `ProductRepository#findAllWithCategoryLoaded` (05 —
+@ManyToOne, товар с null-категорией не теряется) +
+`findAllWithProductTagsLoaded` (06 — M2M владельская сторона, без
+дублей сущностей) + `findAllWithTagsLoaded` (07 — @ElementCollection);
+`ProductService#categoryProductsReport` (01 — наивный отчёт
+1 + 4 = 5, пустая коллекция тоже стоит SELECT) +
+`categoryLoadingComparison` (04 — record `dto.CategoryFetchComparison`,
+2 SQL, данные от обоих способов равны) +
+`pageCategoriesWithProducts(Pageable)` (10 — двухшаговая пагинация:
+count + id страницы + fetch join по id = 3 SQL на страницу);
+`ProductTagService#allTagProductNames` (08 — наивный цикл по
+`Tag.products`) + `@BatchSize(size = 2)` на поле `Tag.products`
+(5 коллекций -> 1 + 3 IN-батча = 4 SQL вместо 6). Все тесты —
+`@DataJpaTest` (данные создаёт тест, rollback; замер —
+`Statistics.clear()` + `getPrepareStatementCount()` + `em.clear()`
+между фазами); задания 05–07 объединяют обнаружение (наивная фаза —
+в самом тесте) и лечение (метод студента); задание 10 сначала
+показывает ловушку без кода студента: count-запрос через join считает
+joined-строки (2 + 2 + 1 = 5 вместо 3 категорий), а Hibernate 6.4
+ограничивает fetch join по УНИКАЛЬНЫМ сущностям (содержимое
+страницы корректно, ломаются метаданные Page). Факты, проверенные
+экспериментально: `@BatchSize` — это Hibernate-аннотация
+`org.hibernate.annotations.BatchSize`, в 6.4 атрибут `size` (НЕ
+`batchSize`), работает на M2M owner/mappedBy и @ElementCollection;
+@EntityGraph на to-one в H6.4 строится как LEFT JOIN (null не
+теряется); пустая LAZY-коллекция стоит отдельного SELECT; derived-
+условие `SizeGreaterThan` по коллекции Spring Data НЕ поддерживает;
+Lombok-процессор проекта вырезает `recordValues()` из скомпилированных
+records — тест задания 04 читает DTO-аксессоры рефлексивно.
+
 ## Проверено командой
 
 ```bash
 cd D:/study/SQLTrain/jpa-lab
-bash verify-links.sh     # 220 ссылок, ошибок 0
-mvn test                 # Tests run: 220, Failures: 217, Errors: 3, Skipped: 0
+bash verify-links.sh     # 230 ссылок, ошибок 0
+mvn test                 # Tests run: 230, Failures: 227, Errors: 3, Skipped: 0
 ```
 
 (3 ожидаемых error — базовая линия тем 17/18: нет таблицы `products_base`
@@ -421,13 +463,13 @@ mvn test                 # Tests run: 220, Failures: 217, Errors: 3, Skipped: 0
 
 ## План (только по явным запросам)
 
-Темы 23–29, по 10 заданий каждая, те же правила (10 тестов заранее,
+Темы 24–30, по 10 заданий каждая, те же правила (10 тестов заранее,
 красный до / зелёный после, формат TASK-XX.md):
 
-23. Полный маппинг коллекций
 24. Querydsl
 25. Продвинутые транзакции: уровни изоляции, long-running
 26. Query cache
 27. Hibernate Event Listeners
 28. Soft delete
-29. Производительность
+29. Производительность (базовые формы N+1 и их лечение — тема 23)
+30. Полный маппинг коллекций
