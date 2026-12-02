@@ -1,7 +1,7 @@
 # PROGRESS — jpa-lab
 
-> Рабочее состояние проекта. Последнее обновление — после создания темы 23
-> (23-n-plus-one-solutions) по явному запросу.
+> Рабочее состояние проекта. Последнее обновление — после создания темы 26
+> (26-jdbc-batching) по явному запросу.
 
 ## Текущий статус
 
@@ -15,12 +15,12 @@
   тест вызывает его отражённо через `TaskTestSupport`.
 - `answers/`: не создаётся и не заполняется.
 
-## Состояние (после аудита и создания тем 13–23)
+## Состояние (после аудита и создания тем 13–26)
 
-- Текущий охват: 23 темы (01–23), по 10 заданий = 230 заданий и 230
-  заранее созданных unit-тестов; пакеты тестов `com.example.jpalab.tasks.t01`…`t23`.
+- Текущий охват: 26 тем (01–26), по 10 заданий = 260 заданий и 260
+  заранее созданных unit-тестов; пакеты тестов `com.example.jpalab.tasks.t01`…`t26`.
 - Тестовые классы: `src/test/java/com/example/jpalab/tasks/<тема>/TASK01Test.java`…`TASK10Test.java`;
-  пакеты Java `com.example.jpalab.tasks.t01`…`t23`.
+  пакеты Java `com.example.jpalab.tasks.t01`…`t26`.
 - Стартовый код: сущности `Product` / `Category` / `Tag` (у `Product` —
   `tags: Set<String>` и `attributes: Map<String,String>` через
   `@ElementCollection`, тема 15, и `productTags: Set<Tag>` — владелец
@@ -38,14 +38,19 @@
   `TagRepository`, `OfferRepository`, `BookRepository` (тема 22),
   сущность `Book` (тема 22: `id`/`title`/`price`, `genres: Set<String>`
   — LAZY `@ElementCollection`, таблица `book_genres`; без `@Cache`),
+  сущности темы 26: `StockMove` (SEQUENCE + `@BatchSize(size = 10)`,
+  `stock_moves`), `StockMoveIdentity` (IDENTITY + `@BatchSize(size = 10)`,
+  `stock_moves_identity`), `StockNote` (SEQUENCE, `stock_notes`) и
+  репозитории `StockMoveRepository`/`StockMoveIdentityRepository`
+  (findBySymbol), `StockNoteRepository` (пустой),
   сервисы-заготовки
   (`ProductService`, `ProductLifecycleService`, `ProductVersioningService`,
   `ProductCriteriaService`, `ProductElementCollectionService`,
   `ProductTagService`, `ProductHierarchyService`, `OfferService`).
 - Стартовые методы в репозиториях, раскрывающие решения, удалены
   (в т.ч. «примерные» методы и 14 legacy-тестов, их использующих).
-- Все 230 тестов отрабатывают модель «красный до / зелёный после»:
-  в базовом состоянии все 230 красные («Задание не реализовано»);
+- Все 260 тестов отрабатывают модель «красный до / зелёный после»:
+  в базовом состоянии все 260 красные («Задание не реализовано»);
   тема 20 дополнительно проверена «зелёным»: с эталонной реализацией
   (временно добавленной в src/main и затем удалённой) все 10 тестов
   зелёные, стабильно в 3 повторных прогонах; тема 21 проверена
@@ -60,11 +65,27 @@
   репозиториев/сервисов, DTO и `@BatchSize(size = 2)` на `Tag.products`
   — временно в src/main, затем удалены) все 10 тестов зелёные,
   стабильно в 2 прогонах, плюс полный прогон `mvn test` с эталоном:
-  230 тестов, 217F/3E — ровно базовая линия, регрессий нет.
+  230 тестов, 217F/3E — ровно базовая линия, регрессий нет;
+  тема 24 проверена аналогично: с эталонной реализацией
+  (`CollectionBehaviorService` + 4 record-DTO +
+  `CategoryRepository#findByNameContaining` с `@EntityGraph` —
+  временно в src/main, затем удалены) все 10 тестов зелёные,
+  плюс полный прогон `mvn test` с эталоном: 240 тестов, 227F/3E —
+  ровно базовая линия, регрессий нет; тема 25 проверена аналогично:
+  с эталонной реализацией (`ActionQueueService` — временно в
+  src/main как scratch-бин `actionQueueService`, затем удалён) все
+  10 тестов зелёные, плюс полный прогон `mvn test` с эталоном —
+  без регрессий (3E базовой линии 17/18 сохраняются, новых не
+  появляется); тема 26 проверена аналогично: с эталонной
+  реализацией (`JdbcBatchingService` со встроенным
+  ConnectionProvider-прокси, считающим executeBatch — временно
+  в src/main, затем удалён) все 10 тестов зелёные, плюс полный
+  прогон `mvn test` с эталоном: 260 тестов, 247F/3E — ровно
+  базовая линия, регрессий нет.
 - Все `tasks/*/README.md` и `TASK-XX.md` в одном формате: стартовый код,
   точная команда `mvn -Dtest=<класс>#<метод>`, критерий приёмки,
   подсказка без решения.
-- `verify-links.sh` проверяет все 230 ссылок на тесты: ошибок 0.
+- `verify-links.sh` проверяет все 260 ссылок на тесты: ошибок 0.
 
 ## Темы (текущий охват)
 
@@ -110,7 +131,7 @@ transient/detached, @Version.
 ### 12. Продвинутые темы (10)
 `ProductRepository` + `ProductLifecycleService`: @Lob, @Transient,
 расширения/конвертеры, @DynamicUpdate/@DynamicInsert,
-@Where/@SQLRestriction, @SQLDelete (без мягкого удаления — тема 27).
+@Where/@SQLRestriction, @SQLDelete (без мягкого удаления — тема 29).
 
 ### 13. Specification (10)
 Студентский артефакт: `com.example.jpalab.repository.ProductSpecifications`
@@ -450,12 +471,155 @@ joined-строки (2 + 2 + 1 = 5 вместо 3 категорий), а Hibern
 Lombok-процессор проекта вырезает `recordValues()` из скомпилированных
 records — тест задания 04 читает DTO-аксессоры рефлексивно.
 
+### 24. Collections: LAZY, initialization and modification (10)
+Студенческие артефакты: `@Service com.example.jpalab.service.CollectionBehaviorService`
+(стартового кода в репо нет — создаёт студент: `@Service` +
+`@PersistenceContext EntityManager` + `TransactionTemplate`; задания
+накопительные: новый метод в каждом задании):
+`lazyLoadPhases(Long)` (01 — record `dto.LazyLoadPhases(1, 2, 2)`: загрузка
+категории — 1 SQL без коллекции, первое обращение — +1 SELECT);
+`touchCollectionTwice(Long)` (02 — 2 SQL: повторное обращение к
+инициализированной коллекции без SQL);
+`accessAfterTransaction(Long)` (03 — обращение после конца транзакции —
+`LazyInitializationException`, метод возвращает simple name);
+`categoriesWithProductsFetched(String)` (04 — left join fetch: 1 SQL,
+пустая категория остаётся в результате (LEFT-семантика), доступ к
+коллекциям возвращённых detached-сущностей вне транзакции безопасен);
+`CategoryRepository#findByNameContaining(String)` (05 — derived +
+`@EntityGraph("products")`: предикат и граф одним запросом, 1 SQL);
+`compareNaiveAndFixed(String)` (06 — record `dto.TraversalReport(5, 1,
+fixedCategories)`: наивный обход 1 + 4 = 5 (пустая коллекция тоже
+стоит SELECT) против исправленного 1);
+`addProductToCategory(Long, String)` (07 — 2 SQL: чистое добавление в
+неинициализированную LAZY-коллекцию в Hibernate 6.4 коллекцию не грузит
+— SELECT категории + INSERT с FK);
+`removeProductFromCategory(Long, Long)` (08 — 6 SQL: SELECT категории +
+SELECT коллекции + 3 DELETE вспомогательных строк
+(`product_attributes`, `product_tag_link`, `product_tags`) + DELETE
+самого товарa; `orphanRemoval = true`);
+`mergeDetachedAndRecover(Long)` (09 — record
+`dto.MergeRecoveryReport("LazyInitializationException", 1, 0, 2)`: загрузка
+при merge в Hibernate 6.4 — один SELECT с left join на коллекцию —
+после merge коллекция уже загружена);
+`modifyDetachedCollection(Long, String)` (10 — record
+`dto.DetachedModificationReport(0, 3, 2)`: изменение коллекции
+detached-сущности — 0 SQL в транзакции модификации, в памяти +1
+элемент, в БД изменений нет).
+Все тесты — `@SpringBootTest`, не-транзакционные: сценарные транзакции —
+`TransactionTemplate` сервиса (реальные границы сессий: «после
+транзакции» — действительно после транзакции), сев/очистка теста —
+`TransactionTemplate`, SQL — Hibernate Statistics
+(`getPrepareStatementCount()` + `clear()` перед окном замера), итоговое
+состояние БД — native-SELECT (мимо L1-кэша). Факты, проверенные
+экспериментально: `jakarta.persistence.PersistenceCollection`/
+`isInitialized()` НЕТ в JPA 3.1 API — «загружена ли коллекция»
+проверяется поведением (дельта счётчика SQL + доступ к detached-
+сущности вне транзакции: LIE или тишина); `em.merge` detached-
+сущности с LAZY-коллекцией в Hibernate 6.4 грузит управляемый экземпляр
+одним SELECT с left join на коллекцию (обращение после merge — 0 SQL);
+чистое добавление в неинициализированную LAZY-коллекцию — без
+загрузки (2 SQL, а не 3); orphanRemoval-удаление Product — 3
+дополнительных DELETE вспомогательных таблиц (2 × `@ElementCollection` +
+M2M-связка) перед DELETE самой строки (всего 6 SQL).
+
+### 25. Flush и ActionQueue (10)
+Студенческий артефакт: `@Service com.example.jpalab.service.ActionQueueService`
+(стартового кода в репо нет — создаёт студент: `@Service` с именем бина
+`actionQueueService` + `@PersistenceContext EntityManager` +
+`TransactionTemplate`; задания накопительные: новый метод в каждом
+задании). Связь `Category 1—N Product` (`cascade = ALL`,
+`orphanRemoval = true`, контейнер `List`); все методы — в одной
+транзакции (`TransactionTemplate`), чтобы flush/commit были реальными.
+Методы: `createCategoryWithProduct(String, String)` (01 — INSERT
+категории раньше INSERT товара, FK в БД); `changeManagedPrice(Long,
+BigDecimal)` (02 — dirty-изменение без `save()`: ровно один UPDATE
+`products` на flush); `persistFlushAndCount(Long, String)` (03 —
+persist + явный `em.flush()` + JPQL-count: INSERT в SQL-логе раньше
+COUNT, счётчик == 1); `deleteProductById(Long)` (04 — `em.remove` +
+flush: один DELETE `products`, auxiliary-DELETE по `product_tags`
+раньше него); `mixedActions(String, Long, BigDecimal, Long)` (05 —
+persist + dirty + remove в одной транзакции: порядок групп
+INSERT → UPDATE → DELETE); `addProductToCategory(String, String)` (06
+— новый товар в существующей категории: один INSERT с FK сразу,
+UPDATE нет); `moveProductToCategory(Long, String)` (07 — перенос:
+ровно один UPDATE FK, без delete/insert; из старой коллекции НЕ
+вынимать — orphanRemoval); `removeProductFromCategory(Long, Long)`
+(08 — orphanRemoval: вынутый «взрослый» товар физически удаляется,
+auxiliary-DELETE раньше DELETE строки); `saveCategoryWithNewProduct(
+String, String)` (09 — один `em.persist` родителя, cascade: INSERT
+родителя раньше INSERT товара); `removeCategoryCascade(Long)` (10 —
+`em.remove` категории с двумя товарами: все DELETE товаров раньше
+DELETE категории, иначе FK висящая). Все тесты — `@SpringBootTest`,
+не-транзакционные: SQL-выражения и их порядок — `SqlCapture`
+(`StatementInspector`, зарегистрирован в `application.properties`),
+относительный порядок/число DML — помощник `SqlOrderSupport`
+(`src/test`), состояние БД — native-SELECT; точный текст SQL не
+проверяется. Факты, проверенные экспериментально (Hibernate 6.4.4/H2):
+перехват через `StatementInspector` работает ПО ВЫПОЛНЕНИЮ
+(prepared statement создаётся при каждом вызове, повторы не
+скрываются); удаление Product всегда тянет 3 auxiliary-DELETE
+(`product_attributes`, `product_tag_link`, `product_tags`), выполняемые
+раньше DELETE самой строки; IDENTITY-ключи делают INSERT неотложным
+при persist; однакостороннее добавление в inverse-коллекцию
+(`c.getProducts().add(p)` без `p.setCategory(c)`) связь НЕ создаёт
+(FK остаётся null); чистое добавление нового товара в LAZY-коллекцию
+существующей категории — 2 SQL (SELECT категории + INSERT с FK);
+упорядоченные группы ActionQueue: orphan-removal → INSERT → UPDATE →
+CollectionRemove/Update/Recreate → DELETE.
+
+### 26. JDBC batching и saveAll() (10)
+Студенческий артефакт: `@Service com.example.jpalab.service.JdbcBatchingService`
+(стартового кода в репо нет — создаёт студент: `@Service` с именем бина
+`jdbcBatchingService` + `@PersistenceContext EntityManager` +
+репозитории `StockMove`/`StockMoveIdentity`/`StockNote`/`Product` +
+`TransactionTemplate`; задания накопительные: новый метод в каждом
+задании). Инфраструктурные сущности темы (в стартовом коде, без
+решений): `StockMove` (SEQUENCE `stock_move_seq`, allocationSize 50,
+`@BatchSize(size = 10)`, таблица `stock_moves`), `StockMoveIdentity`
+(IDENTITY + `@BatchSize(size = 10)`, таблица `stock_moves_identity`),
+`StockNote` (SEQUENCE, таблица `stock_notes`) + репозитории.
+Методы: `saveMoves(int)` (01 — базовая линия: 20 INSERT = 20
+SQL-выражений, батчинг выключен); `insertSqlReport(int)` (02 —
+batch_size=10: 30 INSERT = 1 SQL-выражение, логических вставок в
+статистике 30; отчёт rows/insertStatements/logicalInserts);
+`saveIdentityMoves(int)` (03 — IDENTITY не батчится: 20 INSERT = 20
+выражений даже при batch_size=10); `bumpMoves(String)` (04 —
+dirty-UPDATE managed батчатся: 20 UPDATE = 1 SQL);
+`bumpVersionedProducts(int)` (05 — @Version НЕ отменяет батчинг UPDATE
+в Hibernate 6: 20 версионных UPDATE = 1 SQL, version 0→1);
+`saveInterleaved(int)` (06 — order_inserts=true: чередуемые persist
+двух сущностей в SQL превращаются в два цельных блока INSERT);
+`bumpAllInterleaved(int)` (07 — order_updates=true: аналог для
+UPDATE); `countInsertBatches(int, int)` (08 — собственный
+SessionFactory + собственный ConnectionProvider-прокси: счётчик
+executeBatch, 25 INSERT при batch_size=10 = 3 батча);
+`updateBatchesReport(int, int)` (09 — insertBatches + updateBatches +
+logicalUpdates из статистики); `identityVsSequenceReport(int, int)`
+(10 — в одной фабрике: SEQUENCE-вставки в ceil(n/10) executeBatch,
+IDENTITY-вставки — ни одного executeBatch). Все тесты —
+`@SpringBootTest`, не-транзакционные: сценарные транзакции —
+`TransactionTemplate` внутри метода студента; число SQL-выражений —
+`SqlCapture` + помощник `BatchingSupport` (`src/test`: `count` и
+`transitions`), состояние БД — репозиторий/native; JDBC-батчи —
+отчёт студента (собственный прокси, `org.hibernate.engine.jdbc.connections.spi.ConnectionProvider`).
+Глобального `hibernate.jdbc.batch_size` в `application.properties`
+НЕТ (базовая линия — без батчинга); контексты с `batch_size=10`,
+`order_inserts=true`, `order_updates=true` создаются свойствами
+самих тестов. Факты, проверенные экспериментально (Hibernate 6.4.4/H2):
+`@BatchSize` без глобального `jdbc.batch_size` не действует;
+IDENTITY-INSERT немедленный (батчится никогда); версионные UPDATE
+в Hibernate 6 батчатся по умолчанию; перехват `StatementInspector`
+идёт ПО ВЫПОЛНЕНИЮ — один executed prepared statement (батч из N
+строк) = ОДНО выражение в `statements()`; DDL `create-drop` идёт
+через `Statement`, `select next value for ...` — через
+`executeQuery` — оба не трогают счётчик executeBatch.
+
 ## Проверено командой
 
 ```bash
 cd D:/study/SQLTrain/jpa-lab
-bash verify-links.sh     # 230 ссылок, ошибок 0
-mvn test                 # Tests run: 230, Failures: 227, Errors: 3, Skipped: 0
+bash verify-links.sh     # 260 ссылок, ошибок 0
+mvn test                 # Tests run: 260, Failures: 257, Errors: 3, Skipped: 0
 ```
 
 (3 ожидаемых error — базовая линия тем 17/18: нет таблицы `products_base`
@@ -463,13 +627,13 @@ mvn test                 # Tests run: 230, Failures: 227, Errors: 3, Skipped: 0
 
 ## План (только по явным запросам)
 
-Темы 24–30, по 10 заданий каждая, те же правила (10 тестов заранее,
+Темы 26–32, по 10 заданий каждая, те же правила (10 тестов заранее,
 красный до / зелёный после, формат TASK-XX.md):
 
-24. Querydsl
-25. Продвинутые транзакции: уровни изоляции, long-running
-26. Query cache
-27. Hibernate Event Listeners
-28. Soft delete
-29. Производительность (базовые формы N+1 и их лечение — тема 23)
-30. Полный маппинг коллекций
+26. Querydsl
+27. Продвинутые транзакции: уровни изоляции, long-running
+28. Query cache
+29. Hibernate Event Listeners
+30. Soft delete
+31. Производительность (базовые формы N+1 и их лечение — тема 23)
+32. Полный маппинг коллекций
