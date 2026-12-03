@@ -1,7 +1,7 @@
 # PROGRESS — jpa-lab
 
-> Рабочее состояние проекта. Последнее обновление — после создания темы 26
-> (26-jdbc-batching) по явному запросу.
+> Рабочее состояние проекта. Последнее обновление — после создания темы 27
+> (27-soft-delete) по явному запросу.
 
 ## Текущий статус
 
@@ -15,12 +15,12 @@
   тест вызывает его отражённо через `TaskTestSupport`.
 - `answers/`: не создаётся и не заполняется.
 
-## Состояние (после аудита и создания тем 13–26)
+## Состояние (после аудита и создания тем 13–27)
 
-- Текущий охват: 26 тем (01–26), по 10 заданий = 260 заданий и 260
-  заранее созданных unit-тестов; пакеты тестов `com.example.jpalab.tasks.t01`…`t26`.
+- Текущий охват: 27 тем (01–27), по 10 заданий = 270 заданий и 270
+  заранее созданных unit-тестов; пакеты тестов `com.example.jpalab.tasks.t01`…`t27`.
 - Тестовые классы: `src/test/java/com/example/jpalab/tasks/<тема>/TASK01Test.java`…`TASK10Test.java`;
-  пакеты Java `com.example.jpalab.tasks.t01`…`t26`.
+  пакеты Java `com.example.jpalab.tasks.t01`…`t27`.
 - Стартовый код: сущности `Product` / `Category` / `Tag` (у `Product` —
   `tags: Set<String>` и `attributes: Map<String,String>` через
   `@ElementCollection`, тема 15, и `productTags: Set<Tag>` — владелец
@@ -43,6 +43,10 @@
   `stock_moves_identity`), `StockNote` (SEQUENCE, `stock_notes`) и
   репозитории `StockMoveRepository`/`StockMoveIdentityRepository`
   (findBySymbol), `StockNoteRepository` (пустой),
+  тема 27: `Memo` (таблица `memos`: `id` (IDENTITY), `title`
+  (`unique`), `body`, `deleted` — БЕЗ `@SQLDelete`/`@Where`, их
+  добавляет задание 01; фабрика `Memo(title, body)`), `MemoRepository`
+  (`findByTitleContaining`, `findByTitleStartingWith`),
   сервисы-заготовки
   (`ProductService`, `ProductLifecycleService`, `ProductVersioningService`,
   `ProductCriteriaService`, `ProductElementCollectionService`,
@@ -81,11 +85,16 @@
   ConnectionProvider-прокси, считающим executeBatch — временно
   в src/main, затем удалён) все 10 тестов зелёные, плюс полный
   прогон `mvn test` с эталоном: 260 тестов, 247F/3E — ровно
-  базовая линия, регрессий нет.
+  базовая линия, регрессий нет; тема 27 проверена аналогично:
+  с эталонной реализацией (`SoftDeleteService` + `@SQLDelete`/
+  `@Where` на `Memo` — временно в src/main, затем удалены) все
+  10 тестов зелёные, стабильно в 2 прогонах, плюс полный прогон
+  `mvn test` с эталоном: 270 тестов, 257F/3E — ровно базовая
+  линия, регрессий нет.
 - Все `tasks/*/README.md` и `TASK-XX.md` в одном формате: стартовый код,
   точная команда `mvn -Dtest=<класс>#<метод>`, критерий приёмки,
   подсказка без решения.
-- `verify-links.sh` проверяет все 260 ссылок на тесты: ошибок 0.
+- `verify-links.sh` проверяет все 270 ссылок на тесты: ошибок 0.
 
 ## Темы (текущий охват)
 
@@ -614,26 +623,72 @@ IDENTITY-INSERT немедленный (батчится никогда); вер
 через `Statement`, `select next value for ...` — через
 `executeQuery` — оба не трогают счётчик executeBatch.
 
+### 27. Soft delete (10)
+Студенческий артефакт: `@Service com.example.jpalab.service.SoftDeleteService`
+(стартового кода в репо нет — создаёт студент: `@Service` с именем бина
+`softDeleteService` + `@PersistenceContext EntityManager` +
+`MemoRepository` + `TransactionTemplate`; задания накопительные: новый
+метод в каждом задании) + аннотации `@SQLDelete`/`@Where` на сущности
+`Memo` (задание 01). Инфраструктурная сущность (стартовый код, без
+решений): `Memo` (таблица `memos`: `id` (IDENTITY), `title` (`unique`),
+`body`, `deleted` — БЕЗ soft-delete аннотаций; фабрика `Memo(title, body)`)
+и `MemoRepository` (`findByTitleContaining`, `findByTitleStartingWith`).
+Методы: `softDeleteReport(long)` (01 — строка остаётся в БД с
+deleted=true, `findById` её не видит);
+`softDeleteById(long)` (02 — в перехваченном SQL ровно одно
+`UPDATE memos` и ноль `DELETE FROM memos`);
+`visibilityReport(String)` (03 — `@Where` прячет удалённые из
+связанного поиска и JPQL, но не из native: 2/2/3);
+`restoreReport(long)` (04 — восстановление native-UPDATE
+`deleted = false`: та же запись снова видна с теми же id/данными);
+`sameTxVisibilityReport(long)` (05 — мёртв для persistence context,
+жив в БД: повторный find в той же транзакции — null, строка в БД);
+`titleReuseReport(String)` (06 — unique-title, занятый удалённой
+строкой, занять нельзя: persist+flush → нарушение ограничения,
+откат);
+`detachedRemoveReport(long)` (07 — `em.remove` detached-копии бросает
+`IllegalArgumentException`, физическая строка цела);
+`bulkSoftDeleteByTitlePrefix(String)` (08 — «массовое» логическое
+удаление 5 записей = 5 сущностных UPDATE, а не bulk-DELETE);
+`hardDeleteReport(String)` (09 — единственный физический native DELETE
+освобождает unique-title);
+`softDeleteRiskReport(int)` (10 — сводный риск-отчёт по семейству
+записей: создание, логические удаления, блокировка title,
+«исчезновение» из PC, физический DELETE, отсчёт). Все тесты —
+`@SpringBootTest`, не-транзакционные: сценарные транзакции —
+`TransactionTemplate` внутри методов студента, состояние БД —
+native-SELECT/JdbcTemplate (мимо L1-кэша), форма SQL — `SqlCapture`
+(задания 02, 08). Границы: без Auditing/@Version (тема 12), без bulk
+`@Modifying` (тема 09 — «массовое» удаление здесь именно через цикл
+`em.remove`), без `@ElementCollection` (тема 15) и `@ManyToMany`
+(тема 16). Факты, проверенные экспериментально (Hibernate 6.4.4/H2):
+`em.remove` detached-инстанции бросает `java.lang.IllegalArgumentException`
+(JPA-семантика, а не `TransientObjectException`); после `em.remove` в
+той же транзакции повторный `find` немедленно возвращает null (запись
+«забыта» persistence context'ом до commit); `@Where` подставляется в
+связанные поиск-методы, JPQL (включая count) и `em.find`, но не
+действует в native-запросах — они видят все физические строки.
+
 ## Проверено командой
 
 ```bash
 cd D:/study/SQLTrain/jpa-lab
-bash verify-links.sh     # 260 ссылок, ошибок 0
-mvn test                 # Tests run: 260, Failures: 257, Errors: 3, Skipped: 0
+bash verify-links.sh     # 270 ссылок, ошибок 0
+mvn test                 # Tests run: 270, Failures: 267, Errors: 3, Skipped: 0
 ```
 
 (3 ожидаемых error — базовая линия тем 17/18: нет таблицы `products_base`
-(задания 17.03/17.04) и нет колонки `BASE_AMOUNT` (задание 18.02).)
+(задания 17.03/17.04) и нет колонки `BASE_AMOUNT` (задание 18.02);
+ещё 10 failures из 267 — базовая красная линия темы 27: нет бина
+`softDeleteService`.)
 
 ## План (только по явным запросам)
 
-Темы 26–32, по 10 заданий каждая, те же правила (10 тестов заранее,
+Темы 28–32, по 10 заданий каждая, те же правила (10 тестов заранее,
 красный до / зелёный после, формат TASK-XX.md):
 
-26. Querydsl
-27. Продвинутые транзакции: уровни изоляции, long-running
-28. Query cache
-29. Hibernate Event Listeners
-30. Soft delete
-31. Производительность (базовые формы N+1 и их лечение — тема 23)
+28. Querydsl
+29. Продвинутые транзакции: уровни изоляции, long-running
+30. Query cache
+31. Hibernate Event Listeners
 32. Полный маппинг коллекций
