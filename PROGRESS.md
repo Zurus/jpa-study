@@ -13,9 +13,9 @@
   нереализованных заданий; зелёных тестов до реализации нет)
 
 ## Текущее состояние
-- Тем: 29
-- TASK-файлов: 290
-- Тестовых классов: 290
+- Тем: 30
+- TASK-файлов: 300
+- Тестовых классов: 300
 - mvn test (после темы 28): Tests run: 280, Failures: 277, Errors: 3,
   Skipped: 0 — корректная красная линия (267+10 failures — красные
   линии нереализованных заданий; 3 ожидаемых error — базовая линия
@@ -25,11 +25,14 @@
 - mvn test (после темы 29): Tests run: 290, Failures: 287, Errors: 3,
   Skipped: 0 — та же корректная красная линия + 10 новых красных
   тестов темы 29.
+- mvn test (после темы 30): Tests run: 300, Failures: 297, Errors: 3,
+  Skipped: 0 — та же корректная красная линия + 10 новых красных
+  тестов темы 30.
 
 ## План завершения
 - [x] Тема 28: Dirty checking и snapshot
 - [x] Тема 29: LAZY proxy vs LAZY collection
-- [ ] Тема 30: merge() и detached entity
+- [x] Тема 30: merge() и detached entity
 - [ ] Тема 31: orphanRemoval vs cascade = REMOVE
 - [ ] Тема 32: @Transactional: self-invocation
 - [ ] Тема 33: Bulk operations и persistence context
@@ -38,7 +41,7 @@
 - [ ] Финальный аудит и README
 
 ## Следующий шаг
-Создать задания и тесты темы 30: merge() и detached entity.
+Создать задания и тесты темы 31: orphanRemoval vs cascade = REMOVE.
 
 ## Детали аудита
 
@@ -206,3 +209,46 @@
   и `PersistentCollection.wasInitialized()` (`ProxyHelper` и
   `HibernateProxy.isInitialized()` из Hibernate 5 в 6.4 отсутствуют).
 - `verify-links.sh`: 290 ссылок, ошибок 0.
+
+### Создание темы 30: merge() и detached entity
+
+- `tasks/30-merge-detached/README.md` + `TASK-01.md`…`TASK-10.md`;
+  тесты `src/test/java/com/example/jpalab/tasks/30-merge-detached/`.
+- Артефакт студента: `MergeService` (бин `mergeService`), 10 методов.
+- Сценарии 1:1: детэйчед-изменение без merge не сохраняется; merge
+  возвращает управляемую копию (не тот объект, `contains(копия)==true`);
+  оригинал после merge detached (изменение копии commit'ом
+  сохраняется, изменение оригинала — нет); merge делает SELECT только
+  если строки нет в контексте (find + merge — 1 SELECT, merge без
+  find — 2); merge без изменений — 1 SELECT + 0 UPDATE (версия не
+  смещается); persist(new) — INSERT, активизация инстанса, vs
+  merge(new) — INSERT, другой инстанс, id в исходном объекте null;
+  persist(existing) — EntityExistsException; save() маршрутизация
+  (new → persist, detached → merge); ловушка: изменение оригинала
+  после merge теряется, повторный merge оригинала —
+  OptimisticLockException (устаревший @Version), спасение — em.find
+  + повторное применение.
+- Факты, подтверждённые экспериментально (Hibernate 6.4.4, H2):
+  `merge(detached)` с изменениями — 1 SELECT + 1 UPDATE (UPDATE c
+  проверкой `where id=? and version=?`); без изменений — 1 SELECT +
+  0 UPDATE, версия не смещается; `merge` после `em.find` той же
+  строки в той же tx — 0 доп. SELECT, возвращается уже управляемый
+  инстанс (оригинал из контекста исключается);
+  `persist(existing)` — `EntityExistsException` (причина
+  `PersistentObjectException`);
+  `SimpleJpaRepository.save`: без id → persist (тот же инстанс, id
+  ставится в переданный объект, 1 INSERT 0 SELECT), с id → merge
+  (новый инстанс, 1 SELECT 1 UPDATE);
+  повторный `em.merge` оригинала с устаревшим `@Version` —
+  `jakarta.persistence.OptimisticLockException` (причина
+  `org.hibernate.StaleObjectStateException`) при загрузке строки,
+  1 SELECT, 0 UPDATE; «спасение» потерянного изменения — только
+  `em.find` + повторное применение (1 SELECT + 1 UPDATE).
+- Границы соблюдены: без дубля жизненного цикла (тема 11: там
+  persist/remove/clear, здесь — merge-семантика и копии), dirty
+  checking (тема 28: там — сравнение со снапшотом и flush, здесь —
+  что делает merge из-за сессии), first-level cache (тема 21: там —
+  find/getReference/identity map, здесь — эффект merge на уже
+  загруженную строку), flush/ActionQueue (тема 25: там — порядок
+  действий очереди, здесь — SELECT/UPDATE самого merge).
+- `verify-links.sh`: 300 ссылок, ошибок 0.
