@@ -1,9 +1,8 @@
-# TASK-05. Конвертер enum только для одного поля
+# Задание 05. Конвертер enum только для одного поля
 
-Тема: Embedded-типы и конвертеры. Сложность: 5/10.
-
-## Что делать
-
+- Тема: Embedded-типы и конвертеры
+- Difficulty: 5/10
+- Что нужно сделать:
 Создать конвертер
 `ProductStatusConverter implements AttributeConverter<ProductStatus, String>`
 (любой пакет в `src/main`): в БД — имя константы в нижнем
@@ -16,14 +15,18 @@
 `Product.status` аннотациями не помечен и обязан остаться
 в маппинге `EnumType.STRING`: в колонке `products.status` —
 `DISCONTINUED` (верхний регистр), а не `discontinued`.
-
-## Как проверить
+- Стартовый код:
+```java
+// TODO: создать класс ProductStatusConverter (AttributeConverter<ProductStatus, String>)
+// + применить к полю Offer.status явным @Convert (см. «Что нужно сделать»)
+```
+- Тест для проверки:
 
 ```bash
 mvn -Dtest=com.example.jpalab.tasks.t18.TASK05Test#explicitConvertAppliesOnlyToAnnotatedField
 ```
 
-## Критерии
+- Критерий приёмки:
 
 - для сохранённого `Offer` с `status = INACTIVE` в колонке
   `offer.status` лежит `inactive` (нижний регистр);
@@ -31,7 +34,7 @@ mvn -Dtest=com.example.jpalab.tasks.t18.TASK05Test#explicitConvertAppliesOnlyToA
   колонке `products.status` лежит `DISCONTINUED` (верхний
   регистр).
 
-## Подсказка
+- Подсказка (не решение):
 
 Явный `@Convert(converter = …)` действует только на помеченное
 поле — в отличие от `autoApply`, который тема разбирает в

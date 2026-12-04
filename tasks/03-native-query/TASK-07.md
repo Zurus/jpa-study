@@ -1,6 +1,6 @@
 # Задание 07. Ловушка: constructor expression в native не работает
 - Тема: Native queries
-- Difficulty: 7
+- Difficulty: 7/10
 - Что нужно сделать: Добавьте в `ProductRepository` native-метод `List<Object[]> nativeAllNamePrice()`: `@Query(nativeQuery = true)`, возвращающий колонки name, price для ВСЕХ товаров, отсортированных по имени. Заранее созданный тест (TASK07Test) показывает, что динамический native-запрос с `SELECT new ...` не работает (конструкторное выражение — синтаксис JPQL), а корректный путь — ваш native-метод с ручным маппингом `Object[]` в record `ProductNamePrice`.
 - Стартовый код:
 ```java

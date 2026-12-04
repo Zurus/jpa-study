@@ -1,7 +1,7 @@
 # Задание 02. Диапазон цены: два сравнения через and
 
 - Тема: Criteria API: программные запросы
-- Difficulty: 2
+- Difficulty: 2/10
 - Что нужно сделать: В `ProductCriteriaService` добавьте метод
   `findPriceBetween(BigDecimal from, BigDecimal to)`, возвращающий
   `List<Product>`: товары с ценой в диапазоне `[from, to]` (оба конца

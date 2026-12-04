@@ -1,7 +1,7 @@
 # Задание 07. Динамический поиск: три опциональных фильтра
 
 - Тема: Specification: динамические предикаты
-- Difficulty: 7
+- Difficulty: 7/10
 - Что нужно сделать: В `ProductSpecifications` добавьте статический метод
   `searchByNameAndPriceAndStock(String nameFragment, BigDecimal minPrice, Integer maxStock)`,
   возвращающий `Specification<Product>`: каждый аргумент `null` — его фильтр выключен

@@ -1,17 +1,9 @@
-# TASK-04. MANDATORY: только внутри транзакции вызывающего
+# Задание 04. MANDATORY: только внутри транзакции вызывающего
 
-Тема: `@Transactional`: propagation и rollback. Сложность: 4/10.
-
-## Что делать
-
+- Тема: @Transactional: propagation и rollback
+- Difficulty: 4/10
+- Что нужно сделать:
 Добавить метод в `com.example.jpalab.service.ProductService`:
-
-```java
-@Transactional(propagation = Propagation.MANDATORY)
-public void moveProductToCategory(Long productId, String categoryName) {
-    // TODO
-}
-```
 
 Установить товару `productId` категорию с именем `categoryName`
 (категория уже существует в БД — найти её по имени, например, JPQL).
@@ -19,14 +11,20 @@ public void moveProductToCategory(Long productId, String categoryName) {
 Требование: метод обязан выполняться ТОЛЬКО внутри уже открытой
 транзакции вызывающего. При вызове без транзакции тело не выполняется
 вообще — прокси бросает `IllegalTransactionStateException`.
-
-## Как проверить
+- Стартовый код:
+```java
+@Transactional(propagation = Propagation.MANDATORY)
+public void moveProductToCategory(Long productId, String categoryName) {
+    // TODO
+}
+```
+- Тест для проверки:
 
 ```bash
 mvn -Dtest=com.example.jpalab.tasks.t19.TASK04Test#mandatoryRequiresCallerTransaction
 ```
 
-## Критерии
+- Критерий приёмки:
 
 - прямой вызов (без транзакции): бросается
   `IllegalTransactionStateException`; в БД ничего не изменилось —
@@ -34,7 +32,7 @@ mvn -Dtest=com.example.jpalab.tasks.t19.TASK04Test#mandatoryRequiresCallerTransa
 - вызов внутри `TransactionTemplate`: категория установлена,
   изменение закоммичено.
 
-## Подсказка
+- Подсказка (не решение):
 
 MANDATORY — «транзакция обязательна, свою не создавать». Это способ
 задокументировать и гарантировать контракт «метод — часть транзакции

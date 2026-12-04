@@ -1,6 +1,6 @@
 # Задание 10. Один и тот же запрос в двух формах: record против интерфейса
 - Тема: Проекции
-- Difficulty: 10
+- Difficulty: 10/10
 - Что нужно сделать: (1) Создайте интерфейс-проекцию `NamePriceView` в пакете `com.example.jpalab.dto` с getter'ами `String getName()`, `BigDecimal getPrice()`. (2) В `ProductRepository` добавьте ДВА метода с ОДИНАКОВОЙ логикой: товары с ценой НЕ МЕНЬШЕ `:minPrice` (граница включена), сортировка по имени ASC, тай-брейк id ASC: (a) `List<ProductNamePrice> namePricePairsForPricedAtLeast(...)` — конструкторное выражение в существующий record `ProductNamePrice`; (b) `List<NamePriceView> namePricePairsAsInterface(...)` — скалярный SELECT (name, price) с алиасами, совпадающими со свойствами интерфейса.
 - Стартовый код:
 ```java

@@ -20,7 +20,7 @@ public class Book { ... }
 import org.hibernate.annotations.Cache;
 import org.hibernate.annotations.CacheConcurrencyStrategy;
 
-@Cache(usage = CacheConcurrencyStrategy.READ_WRITE) // TODO: аннотация
+@Cache(usage = ...) // TODO: аннотация (стратегию подберите сами — см. TASK-08)
 @Entity
 @Table(name = "books")
 public class Book { ... }

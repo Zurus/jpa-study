@@ -1,7 +1,7 @@
 # Задание 01. Первый Specification: точное совпадение по имени
 
 - Тема: Specification: динамические предикаты
-- Difficulty: 1
+- Difficulty: 1/10
 - Что нужно сделать: Создайте класс `com.example.jpalab.repository.ProductSpecifications`
   (публичный, публичный конструктор без параметров) со статическим методом
   `byName(String name)`, возвращающим `Specification<Product>`: предикат точного

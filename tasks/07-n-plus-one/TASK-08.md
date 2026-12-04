@@ -1,6 +1,6 @@
 # Задание 08. N+1 под пагинацией
 - Тема: N+1 и стратегии загрузки (JOIN FETCH / @EntityGraph / batch fetching)
-- Difficulty: 8
+- Difficulty: 8/10
 - Что нужно сделать: Реализуйте в `ProductService` метод `List<String> pageProductRowsWithCategoryNames(Pageable pageable)` — загрузить СТРАНИЦУ товаров `findAll(pageable)` и собрать строки вида `"<name> [<categoryName>]"` по элементам страницы. Заранее созданный тест (TASK08Test) показывает: пагинация НЕ лечит N+1 — за страницу: count-запрос + data-запрос + по одному SELECT на категорию каждого элемента (N = размер страницы).
 - Стартовый код:
 ```java

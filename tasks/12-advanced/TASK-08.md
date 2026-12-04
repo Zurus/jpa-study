@@ -1,6 +1,6 @@
 # Задание 08. Сервис saveWithRetry: retry после конфликта @Version
 - Тема: Нюансы (@Version, оптимистичная блокировка)
-- Difficulty: 8
+- Difficulty: 8/10
 - Что нужно сделать: В том же `ProductVersioningService` реализуйте метод `Object[] saveWithRetry(Product product, BigDecimal targetPrice, int maxAttempts)` — классический retry-паттерн при оптимистичной блокировке. ПРАВИЛА (пинованы тестом): (1) ПЕРВАЯ попытка сохраняет переданный экземпляр БЕЗ предварительной перезагрузки; (2) при `OptimisticLockingFailureException` — новая `REQUIRES_NEW`-транзакция, `em.find(product.getId())`, `setPrice(targetPrice)` и повтор; (3) `attempts` — число реально выполненных `productRepository.save`. Возврат: `[attempts (Integer), итоговый version (Long), итоговая цена (BigDecimal)]`. Тест сам создаёт конфликт (version 0 → 1 до вызова) и передаёт устаревшую копию: ожидается ровно 2 попытки и финальный version 2.
 - Стартовый код:
 ```java

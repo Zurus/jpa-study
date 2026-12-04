@@ -1,6 +1,6 @@
 # Задание 05. Коллекция без обратной ссылки: FK не двигается
 - Тема: @OneToMany (Category → products)
-- Difficulty: 5
+- Difficulty: 5/10
 - Что нужно сделать: Добавьте в `ProductLifecycleService` метод `void addProductToCollectionOnly(Long targetCategoryId, Long productId)` — в своей транзакции загрузить managed-категорию и добавить товар (без `setCategory`) только в её коллекцию: `category.getProducts().add(product)`. Заранее созданный тест (TASK05Test) доказывает: изменение «одной» стороны (коллекции) без обновления «владеющей» стороны (ManyToOne) НИЧЕГО не пишет в БД по товару — ни UPDATE, ни INSERT; FK остаётся у прежней категории.
 - Стартовый код:
 ```java

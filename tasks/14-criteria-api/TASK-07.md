@@ -1,7 +1,7 @@
 # Задание 07. Программная сборка динамического WHERE
 
 - Тема: Criteria API: программные запросы
-- Difficulty: 7
+- Difficulty: 7/10
 - Что нужно сделать: В `ProductCriteriaService` добавьте метод
   `findDynamic(List<String> names, BigDecimal minPrice, boolean inStockOnly)`,
   возвращающий `List<Product>`: предикаты собираются программно —

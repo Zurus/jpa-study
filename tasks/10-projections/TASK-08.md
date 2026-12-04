@@ -1,6 +1,6 @@
 # Задание 08. Ловушка: порядок аргументов конструкторного выражения
 - Тема: Проекции
-- Difficulty: 8
+- Difficulty: 8/10
 - Что нужно сделать: (1) Создайте record в пакете `com.example.jpalab.dto` ИМЕННО в этом порядке компонентов: `public record PriceStockAndName(BigDecimal price, int stockQuantity, String name) {}` (price, stockQuantity, name — не «естественный» порядок). (2) В `ProductRepository` добавьте JPQL-метод `List<PriceStockAndName> priceStockNameForPricedBelow(@Param("maxPrice") BigDecimal maxPrice)` — конструкторное выражение для товаров со СТРОГО меньшей ценой (товар с ценой ровно равной границе НЕ попадает). Сортировка — по имени товара по возрастанию.
 - Стартовый код:
 ```java

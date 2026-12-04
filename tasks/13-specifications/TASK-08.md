@@ -1,7 +1,7 @@
 # Задание 08. Предикат по category.name + Specification и Pageable
 
 - Тема: Specification: динамические предикаты
-- Difficulty: 8
+- Difficulty: 8/10
 - Что нужно сделать: В `ProductSpecifications` добавьте статический метод
   `byCategoryNameContaining(String fragment)`, возвращающий `Specification<Product>`:
   товары, у которых `category.name` содержит `fragment` без учёта регистра

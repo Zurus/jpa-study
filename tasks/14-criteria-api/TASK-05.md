@@ -1,7 +1,7 @@
 # Задание 05. LEFT JOIN и динамический WHERE
 
 - Тема: Criteria API: программные запросы
-- Difficulty: 5
+- Difficulty: 5/10
 - Что нужно сделать: В `ProductCriteriaService` добавьте метод
   `findByCategoryNameLeftJoin(String categoryName)`, возвращающий
   `List<Product>`: если `categoryName == null` — фильтр по категории

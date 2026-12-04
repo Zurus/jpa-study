@@ -1,17 +1,9 @@
-# TASK-06. Резервирование склада: без перепродажи
+# Задание 06. Резервирование склада: без перепродажи
 
-Тема: пессимистичная блокировка. Сложность: 6/10.
-
-## Что делать
-
+- Тема: Пессимистичная блокировка
+- Difficulty: 6/10
+- Что нужно сделать:
 Добавить метод в `com.example.jpalab.service.ProductService`:
-
-```java
-@Transactional
-public boolean reserveStock(Long productId, int quantity) {
-    // TODO
-}
-```
 
 Забронировать `quantity` единиц: остаток уменьшить, если хватает;
 если не хватает — вернуть `false` (склад в минус не уходит).
@@ -20,14 +12,20 @@ public boolean reserveStock(Long productId, int quantity) {
 строкой, заблокированной `PESSIMISTIC_WRITE`, в одной транзакции —
 то есть между чтением остатка и записью никакая другая транзакция не
 сможет закоммитить изменение той же строки.
-
-## Как проверить
+- Стартовый код:
+```java
+@Transactional
+public boolean reserveStock(Long productId, int quantity) {
+    // TODO
+}
+```
+- Тест для проверки:
 
 ```bash
 mvn -Dtest=com.example.jpalab.tasks.t20.TASK06Test#reserveStockDoesNotOversell
 ```
 
-## Критерии
+- Критерий приёмки:
 
 - без конкуренции: остаток 1 — первый `reserveStock(id, 1)` вернул
   `true` и остаток стал 0; повторный вызов — `false`;
@@ -40,7 +38,7 @@ mvn -Dtest=com.example.jpalab.tasks.t20.TASK06Test#reserveStockDoesNotOversell
   ломается: либо происходит «перепродажа», либо конфликт версий на
   commit — тест красный.
 
-## Подсказка
+- Подсказка (не решение):
 
 Вам понадобится блокирующий поиск по id. Два легитимных способа:
 отдельный метод репозитория с `@Lock(PESSIMISTIC_WRITE)` или

@@ -1,17 +1,9 @@
-# TASK-07. Deadlock: противоположный порядок блокировок
+# Задание 07. Deadlock: противоположный порядок блокировок
 
-Тема: пессимистичная блокировка. Сложность: 7/10.
-
-## Что делать
-
+- Тема: Пессимистичная блокировка
+- Difficulty: 7/10
+- Что нужно сделать:
 Добавить метод в `com.example.jpalab.service.ProductService`:
-
-```java
-@Transactional
-public Product lockProduct(Long productId) {
-    // TODO
-}
-```
 
 Загрузить товар по id с блокировкой строки `PESSIMISTIC_WRITE`
 (и вернуть его). Метод не меняет данные — он только берёт и держит
@@ -21,14 +13,20 @@ public Product lockProduct(Long productId) {
 блокировки двух строк в противоположном порядке (A: сначала x, потом y;
 B: сначала y, потом x) — тест строит именно такой сценарий и
 фиксирует поведение H2.
-
-## Как проверить
+- Стартовый код:
+```java
+@Transactional
+public Product lockProduct(Long productId) {
+    // TODO
+}
+```
+- Тест для проверки:
 
 ```bash
 mvn -Dtest=com.example.jpalab.tasks.t20.TASK07Test#oppositeLockOrderKillsExactlyOneTransaction
 ```
 
-## Критерии
+- Критерий приёмки:
 
 - при противоположном порядке блокировок H2 определяет цикл ожидания
   (SQLState `40001`) и откатывает ровно одну из двух транзакций —
@@ -40,7 +38,7 @@ mvn -Dtest=com.example.jpalab.tasks.t20.TASK07Test#oppositeLockOrderKillsExactly
 - если `lockProduct` не блокирует строку (обычный `findById`), цикла
   не возникает, жертвы нет — тест красный.
 
-## Подсказка
+- Подсказка (не решение):
 
 Жертвой H2 может выбрать любую из транзакций — не пытайтесь «выиграть»
 детерминированно, фиксируйте поведение: ровно одно

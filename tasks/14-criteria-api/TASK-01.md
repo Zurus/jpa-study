@@ -1,7 +1,7 @@
 # Задание 01. Первый программный запрос: точное совпадение по имени
 
 - Тема: Criteria API: программные запросы
-- Difficulty: 1
+- Difficulty: 1/10
 - Что нужно сделать: В `ProductCriteriaService` добавьте метод
   `findByName(String name)`, возвращающий `List<Product>`: постройте
   `CriteriaQuery<Product>` через `CriteriaBuilder` (Root по `Product`),

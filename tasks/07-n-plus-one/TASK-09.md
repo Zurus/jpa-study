@@ -1,6 +1,6 @@
 # Задание 09. Ловушка: count-запрос с JOIN FETCH и «мультипликация» строк
 - Тема: N+1 и стратегии загрузки (JOIN FETCH / @EntityGraph / batch fetching)
-- Difficulty: 9
+- Difficulty: 9/10
 - Что нужно сделать: Добавьте в `CategoryRepository` метод `List<Category> findAllWithProductsFetched()` — ВСЕ категории с уже загруженными коллекциями товаров ОДНИМ запросом (граф коллекции `products`; пустые категории должны остаться в результате — значит, внутренний LEFT JOIN). Заранее созданный тест (TASK09Test) исследует fetch join коллекции `Category.products`: (а) динамический `count(c)` с `JOIN FETCH c.products` — зафиксировано исключение; (б) `count(c)` с обычным `JOIN c.products` считает joined-строки, а не категории; (в) ваш метод: один запрос, все 4 категории (включая пустую), уникальные инстанции, `getProducts().size()` — без доп. SQL.
 - Стартовый код:
 ```java

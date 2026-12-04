@@ -1,6 +1,6 @@
 # Задание 09. Ловушка: bulk DELETE обходит JPA cascade
 - Тема: @Modifying
-- Difficulty: 9
+- Difficulty: 9/10
 - Что нужно сделать: Добавить два bulk DELETE-метода (см. «Стартовый код»): в `ProductRepository` — `deleteProductsInCategory(categoryName)` (удалить все товары категории по имени), в `CategoryRepository` — `deleteCategoriesByName(name)` (удалить категорию по имени). Оба — `@Modifying` + `@Query` (bulk DELETE в JPQL), возвращают число удалённых строк. Тест уже создан (`TASK09Test`): сначала «правильный порядок» удаления (категория B с одним товаром), затем ловушка — bulk DELETE категории A с двумя живыми товарами.
 - Стартовый код:
 ```java

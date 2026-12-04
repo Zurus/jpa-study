@@ -1,7 +1,7 @@
 # Задание 04. Join по категории (inner)
 
 - Тема: Criteria API: программные запросы
-- Difficulty: 4
+- Difficulty: 4/10
 - Что нужно сделать: В `ProductCriteriaService` добавьте метод
   `findByCategoryName(String categoryName)`, возвращающий `List<Product>`:
   товары заданной категории — `Join` от `Product` к `category` и предикат

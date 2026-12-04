@@ -1,6 +1,6 @@
 # Задание 10. Полный прогон жизненного цикла
 - Тема: Жизненный цикл Entity
-- Difficulty: 10
+- Difficulty: 10/10
 - Что нужно сделать: Реализуйте в `ProductLifecycleService` метод-финал темы: один вызов — весь жизненный цикл, каждый шаг в своей REQUIRES_NEW-транзакции: (1) transient → persistent (`em.persist`); (2) dirty checking — `find` + смена цены на `price + 10.00` без явного save; (3) detached-изменение — `find` + `em.detach` + смена цены на `price + 20.00` **без merge** (изменение должно потеряться); (4) removed — `find` + `em.remove` + commit; (5) контрольные чтения. Метод возвращает `Map<String, Object>` с ключами: `"id"` (Long), `"versionAfterDirty"` (Long — version после шага 2), `"priceAfterDetachedMutation"` (BigDecimal — цена, реально лежащая в БД после шага 3), `"existsAfterRemove"` (Boolean — есть ли строка в БД после шага 4), `"findableAfterRemove"` (Boolean — находит ли `em.find` сущность после commit удаления).
 - Стартовый код:
 ```java

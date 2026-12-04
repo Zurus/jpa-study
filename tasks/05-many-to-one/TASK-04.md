@@ -1,6 +1,6 @@
 # Задание 04. Transient-категория: исключение без cascade
 - Тема: @ManyToOne (Product → Category)
-- Difficulty: 4
+- Difficulty: 4/10
 - Что нужно сделать: Добавьте в `ProductLifecycleService` метод `void saveProductWithTransientCategory(String productName, BigDecimal price, int stock, String newCategoryName)` — в СВОЕЙ транзакции создать НОВЫЙ (transient) товар и НОВУЮ (transient) категорию, привязать товар к категории и сохранить товар (`saveAndFlush`). Заранее созданный тест (TASK04Test, `@SpringBootTest` + `TransactionTemplate`) вызывает ваш метод в откатываемой транзакции и фиксирует: сохранение завершается исключением (тип — `InvalidDataAccessApiUsageException`, причина — `TransientPropertyValueException`), а в закоммиченной БД строки товара нет.
 - Стартовый код:
 ```java

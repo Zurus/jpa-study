@@ -1,17 +1,9 @@
-# TASK-09. Контраст: заблокированный апдейт против наивного
+# Задание 09. Контраст: заблокированный апдейт против наивного
 
-Тема: пессимистичная блокировка. Сложность: 9/10.
-
-## Что делать
-
+- Тема: Пессимистичная блокировка
+- Difficulty: 9/10
+- Что нужно сделать:
 Добавить метод в `com.example.jpalab.service.ProductService`:
-
-```java
-@Transactional
-public Product adjustStockLocked(Long productId, int delta) {
-    // TODO
-}
-```
 
 Изменить остаток товара на `delta` под блокировкой `PESSIMISTIC_WRITE`:
 загрузить строку с блокировкой, применить изменение к актуальному
@@ -28,14 +20,20 @@ public Product adjustStockLocked(Long productId, int delta) {
 - ваш заблокированный метод: вторая транзакция ждёт commit первой и
   применяет приращение к уже актуальному остатку — оба приращения
   записаны, исключений нет.
-
-## Как проверить
+- Стартовый код:
+```java
+@Transactional
+public Product adjustStockLocked(Long productId, int delta) {
+    // TODO
+}
+```
+- Тест для проверки:
 
 ```bash
 mvn -Dtest=com.example.jpalab.tasks.t20.TASK09Test#lockedAdjustIsSerializedWhileNaiveLosesUpdate
 ```
 
-## Критерии
+- Критерий приёмки:
 
 - сценарий без блокировки: commit второй транзакции падает
   `ObjectOptimisticLockingFailureException`, остаток = начальное + 1
@@ -46,7 +44,7 @@ mvn -Dtest=com.example.jpalab.tasks.t20.TASK09Test#lockedAdjustIsSerializedWhile
 - если `adjustStockLocked` не блокирует строку, сценарий B повторяет
   сценарий A (конфликт версий) — тест красный.
 
-## Подсказка
+- Подсказка (не решение):
 
 Разница между сценариями — не в самой записи, а в том, ГДЕ читается
 остаток: под замком — актуально, без замка — «снимок» на момент

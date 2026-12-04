@@ -1,6 +1,6 @@
 # Задание 04. Лечение @EntityGraph
 - Тема: N+1 и стратегии загрузки (JOIN FETCH / @EntityGraph / batch fetching)
-- Difficulty: 4
+- Difficulty: 4/10
 - Что нужно сделать: Добавьте в `ProductRepository` derived-метод с `@EntityGraph(attributePaths = "category")` и предикатом «товары дороже цены». Тест создан заранее (TASK04Test): доказано, что fetch join добавлен автоматически (одна SELECT с join), предикат работает, и N+1 отсутствует.
 - Стартовый код:
 ```java

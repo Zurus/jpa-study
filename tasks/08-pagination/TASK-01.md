@@ -1,6 +1,6 @@
 # Задание 01. Первый Page
 - Тема: Пагинация (Page / Slice / Pageable / Sort)
-- Difficulty: 1
+- Difficulty: 1/10
 - Что нужно сделать: Добавьте в `ProductRepository` метод `Page<Product> findPricedAtLeast(@Param("minPrice") BigDecimal minPrice, Pageable pageable)` — товары с ценой НЕ МЕНЬШЕ `:minPrice` (граница включена) страницей. Заранее созданный тест (TASK01Test) вызывает его с `PageRequest.of(0, 2)` на 5 товарах (цены 10…50) и проверяет содержимое первой страницы, общее количество элементов и цену запроса (count + данные = 2 SQL).
 - Стартовый код:
 ```java

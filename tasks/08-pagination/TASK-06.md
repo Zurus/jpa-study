@@ -1,6 +1,6 @@
 # Задание 06. Page vs Slice: цена в SQL
 - Тема: Пагинация (Page / Slice / Pageable / Sort)
-- Difficulty: 6
+- Difficulty: 6/10
 - Что нужно сделать: Два метода в `ProductRepository`: (1) `Page<Product> findPricedAtLeast(@Param("minPrice") BigDecimal minPrice, Pageable pageable)` — см. задание 01; (2) `Slice<Product> findPricedSlice(@Param("minPrice") BigDecimal minPrice, Pageable pageable)` — та же логика (цена >= `:minPrice`), но возвращает `Slice`. Заранее созданный тест (TASK06Test) запрашивает ОДНУ И ТУ ЖЕ страницу двумя способами, считает prepared statements и фиксирует разницу в цене.
 - Стартовый код:
 ```java

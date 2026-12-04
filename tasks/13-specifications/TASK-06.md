@@ -1,7 +1,7 @@
 # Задание 06. Отрицание через not
 
 - Тема: Specification: динамические предикаты
-- Difficulty: 6
+- Difficulty: 6/10
 - Что нужно сделать: В `ProductSpecifications` добавьте статический метод
   `withoutNameContaining(String fragment)`, возвращающий `Specification<Product>`:
   товары, у которых `name` НЕ содержит `fragment` без учёта регистра.

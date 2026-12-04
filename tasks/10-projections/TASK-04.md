@@ -1,6 +1,6 @@
 # Задание 04. Конструкторное выражение в класс с полем из JOIN
 - Тема: Проекции
-- Difficulty: 4
+- Difficulty: 4/10
 - Что нужно сделать: В `ProductRepository` добавьте JPQL-метод `List<ProductDto> fullDtosForPricedAtLeast(@Param("minPrice") BigDecimal minPrice)` — конструкторное выражение в СУЩЕСТВУЮЩИЙ класс `com.example.jpalab.dto.ProductDto` (порядок полей: id, name, price, stockQuantity, categoryId), где последний аргумент — поле СВЯЗАННОЙ сущности (id категории). В выборку попадают товары с ценой НЕ МЕНЬШЕ `:minPrice` (граница включена); товар без категории остаётся в выборке с `categoryId = null`. Сортировка: цена по убыванию, тай-брейк — id по возрастанию.
 - Стартовый код:
 ```java

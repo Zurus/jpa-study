@@ -1,6 +1,6 @@
 # Задание 02. Смена FK: привязка товара к другой категории
 - Тема: @ManyToOne (Product → Category)
-- Difficulty: 2
+- Difficulty: 2/10
 - Что нужно сделать: Добавьте в `ProductLifecycleService` метод `Product reassignProductCategory(Long productId, String categoryName)`: в своей транзакции загрузить товар, найти существующую категорию по имени (`categoryRepository.findByName`/аналог) и перевести товар в неё одним `setCategory`, вернув сущность. Заранее созданный тест (TASK02Test): товар привязан к категории A; ваш метод переводит его в категорию B; проверяется, что в БД обновился внешний ключ, а строка товара не пересоздавалась (тот же id).
 - Стартовый код:
 ```java

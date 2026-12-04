@@ -1,6 +1,6 @@
 # Задание 09. Сколько INSERT-ов стоит граф категории
 - Тема: @OneToMany (Category → products)
-- Difficulty: 9
+- Difficulty: 9/10
 - Что нужно сделать: Добавьте в `ProductLifecycleService` метод `Category createCategoryWithProducts(String categoryName, int productCount)` — в своей транзакции создать категорию и `productCount` товаров в ней (цены/имена любые, но уникальные имена — например, по индексу; обратная ссылка `setCategory` + коллекция), сохранить и вернуть категорию. Заранее созданный тест (TASK09Test) просит создать 1 категорию с 25 товарами и считает SQL: 26 INSERT-ов (1 + 25) — без «удивительных» UPDATE-ов коллекции.
 - Стартовый код:
 ```java

@@ -1,6 +1,6 @@
 # Задание 08. Двойная «владимость»: коллекция против FK
 - Тема: @OneToMany (Category → products)
-- Difficulty: 8
+- Difficulty: 8/10
 - Что нужно сделать: Добавьте в `ProductLifecycleService` метод `Category saveCategoryWithBorrowedProduct(String categoryName, Long productId)` — в своей транзакции: создать НОВУЮ категорию с именем `categoryName`, добавить в её коллекцию существующий товар по id БЕЗ вызова `product.setCategory(...)` (т.е. только «запретить» через коллекцию), сохранить категорию и вернуть её. Заранее созданный тест (TASK08Test) показывает ловушку: в памяти новая категория «содержит» товар, но FK остаётся у прежней категории, а после `em.refresh` коллекция оказывается пуста.
 - Стартовый код:
 ```java

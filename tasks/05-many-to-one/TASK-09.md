@@ -1,6 +1,6 @@
 # Задание 09. Merge отстёгнутого товара со сменой категории
 - Тема: @ManyToOne (Product → Category)
-- Difficulty: 9
+- Difficulty: 9/10
 - Что нужно сделать: Добавьте в `ProductLifecycleService` метод `Product mergeDetachedProductWithCategory(Product detached, String categoryName)`: в своей транзакции найти существующую категорию по имени, установить её на переданный DETACHED-товар (`detached.setCategory(category)`) и выполнить `productRepository.save(detached)` (merge), вернув managed-результат. Заранее созданный тест (TASK09Test): товар загружен (категория A), persistence context очищен, у detached-копии через ваш метод меняется категория на B; проверяется, что FK обновился, версия увеличилась, а merge вернул managed-копию (не ту, что передали).
 - Стартовый код:
 ```java

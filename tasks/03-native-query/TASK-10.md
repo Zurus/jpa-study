@@ -1,6 +1,6 @@
 # Задание 10. Native-запрос и LAZY-ассоциации: fetch невозможен
 - Тема: Native queries
-- Difficulty: 10
+- Difficulty: 10/10
 - Что нужно сделать: Добавьте в `ProductRepository` native-запрос, возвращающий все товары (`List<Product>`). Тест создан заранее (TASK10Test): 3 товара в разных категориях; после запроса в цикле доступ к `product.getCategory().getName()`; число prepared statements считается через Hibernate Statistics.
 - Стартовый код:
 ```java

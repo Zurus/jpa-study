@@ -1,17 +1,9 @@
-# TASK-03. REQUIRES_NEW: commit переживает rollback внешней
+# Задание 03. REQUIRES_NEW: commit переживает rollback внешней
 
-Тема: `@Transactional`: propagation и rollback. Сложность: 3/10.
-
-## Что делать
-
+- Тема: @Transactional: propagation и rollback
+- Difficulty: 3/10
+- Что нужно сделать:
 Добавить метод в `com.example.jpalab.service.ProductService`:
-
-```java
-@Transactional(propagation = Propagation.REQUIRES_NEW)
-public void createProductWithCategory(String productName, String categoryName) {
-    // TODO
-}
-```
 
 Создать новую `Category` с именем `categoryName` и новый `Product` с
 именем `productName` (цена 0, склад 0, `product.category` = новая
@@ -19,14 +11,20 @@ public void createProductWithCategory(String productName, String categoryName) {
 
 Требование: метод работает в СОБСТВЕННОЙ транзакции — его commit
 происходит независимо от судьбы транзакции вызывающего.
-
-## Как проверить
+- Стартовый код:
+```java
+@Transactional(propagation = Propagation.REQUIRES_NEW)
+public void createProductWithCategory(String productName, String categoryName) {
+    // TODO
+}
+```
+- Тест для проверки:
 
 ```bash
 mvn -Dtest=com.example.jpalab.tasks.t19.TASK03Test#requiresNewCommitsWhileOuterRollsBack
 ```
 
-## Критерии
+- Критерий приёмки:
 
 - тест открывает внешнюю транзакцию, persist-ит «пробный» товар,
   вызывает ваш метод, затем сам срывается (rollback внешней);
@@ -35,7 +33,7 @@ mvn -Dtest=com.example.jpalab.tasks.t19.TASK03Test#requiresNewCommitsWhileOuterR
 - вызов без транзакции у вызывающего тоже должен работать
   (REQUIRES_NEW сам открывает).
 
-## Подсказка
+- Подсказка (не решение):
 
 REQUIRES_NEW подвешивает текущую транзакцию (вызывающая — на паузе),
 открывает новую с собственным соединением и собственной судьбой.

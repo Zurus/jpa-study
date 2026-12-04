@@ -1,6 +1,6 @@
 # Задание 03. Orphan removal: выкинули из коллекции — строка удалена
 - Тема: @OneToMany (Category → products)
-- Difficulty: 3
+- Difficulty: 3/10
 - Что нужно сделать: Добавьте в `ProductLifecycleService` метод `void removeProductFromCategory(Long categoryId, String productName)` — в своей транзакции загрузить managed-категорию и убрать товар с именем `productName` ТОЛЬКО ИЗ ЕЁ КОЛЛЕКЦИИ (`getProducts().remove(...)`); `em.remove`/`delete` вызывать НЕ нужно — на коллекции `Category.products` стоит `orphanRemoval = true` (неявно влечёт cascade REMOVE). Заранее созданный тест (TASK03Test): категория с 2 товарами; после вашего метода в БД один DELETE, в категории остался 1 товар, товара с таким именем в таблице нет.
 - Стартовый код:
 ```java

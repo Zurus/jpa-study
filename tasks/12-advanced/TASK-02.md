@@ -1,6 +1,6 @@
 # Задание 02. Bean Validation: ограничение длины имени категории
 - Тема: Нюансы (Bean Validation)
-- Difficulty: 2
+- Difficulty: 2/10
 - Что нужно сделать: Добавьте в сущность `Category` (`src/main/java/com/example/jpalab/entity/Category.java`) на поле `name` аннотацию `@Size(max = 50)`. Имя категории ровно в 50 символов сохраняется, на 51 — отклоняется `ConstraintViolationException`, строка не появляется.
 - Стартовый код:
 ```java

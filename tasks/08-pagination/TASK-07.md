@@ -1,6 +1,6 @@
 # Задание 07. Граничные PageRequest: «за концом» и size = 0
 - Тема: Пагинация (Page / Slice / Pageable / Sort)
-- Difficulty: 7
+- Difficulty: 7/10
 - Что нужно сделать: Добавьте в `ProductService` метод `Page<ProductDto> pageProductsForApi(int page, int size)` — «API-слой»: построить `PageRequest.of(page, size, Sort.by("id"))`, загрузить страницу товаров (`productRepository.findAll`) и вернуть страницу DTO (`ProductDto.fromEntity` по каждому элементу). Заранее созданный тест (TASK07Test) проверяет три граничных случая: (а) страница далеко за концом; (б) нулевой размер; (в) размер больше общего числа элементов.
 - Стартовый код:
 ```java

@@ -1,7 +1,7 @@
 # Задание 03. Динамический фильтр: null-фрагмент
 
 - Тема: Specification: динамические предикаты
-- Difficulty: 3
+- Difficulty: 3/10
 - Что нужно сделать: В `ProductSpecifications` добавьте статический метод
   `byNameContainingIgnoreCaseOptional(String fragment)`, возвращающий
   `Specification<Product>`: если `fragment == null` — предикат «всегда верен»

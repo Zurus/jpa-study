@@ -1,6 +1,6 @@
 # Задание 05. JOIN FETCH с WHERE и ORDER BY
 - Тема: N+1 и стратегии загрузки (JOIN FETCH / @EntityGraph / batch fetching)
-- Difficulty: 5
+- Difficulty: 5/10
 - Что нужно сделать: Добавьте в `ProductRepository` метод `@Query`: товары, чья КАТЕГОРИЯ имеет имя, равное переданному, через `JOIN FETCH p.category c` + условие `WHERE c.name = :categoryName` + `ORDER BY p.price DESC`. Тест создан заранее (TASK05Test): отфильтровано ровно товары нужной категории, порядок по цене desc, запрос — один.
 - Стартовый код:
 ```java

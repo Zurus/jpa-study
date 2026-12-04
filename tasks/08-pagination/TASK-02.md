@@ -1,6 +1,6 @@
 # Задание 02. Sort внутри Pageable
 - Тема: Пагинация (Page / Slice / Pageable / Sort)
-- Difficulty: 2
+- Difficulty: 2/10
 - Что нужно сделать: Добавьте в `ProductRepository` derived-метод `Page<Product> findByStockQuantityGreaterThanEqual(int minStock, Pageable pageable)` — товары с остатком НЕ МЕНЬШЕ `minStock` (граница включена) страницей. Заранее созданный тест (TASK02Test) запрашивает одну и ту же страницу с разным `Sort` (по возрастанию / по убыванию остатка) и со смещением на вторую страницу, доказывая: сортировка применяется к СТРАНИЦЕ и задаётся из вызывающего кода, а не в SQL метода.
 - Стартовый код:
 ```java

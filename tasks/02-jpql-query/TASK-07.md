@@ -1,6 +1,6 @@
 # Задание 07. JPQL + пагинация Pageable
 - Тема: JPQL @Query
-- Difficulty: 7
+- Difficulty: 7/10
 - Что нужно сделать: Добавьте в `ProductRepository` метод `@Query`, возвращающий `Page<Product>`: товары с ценой в диапазоне [от, до], последний параметр — `Pageable`. Тест создан заранее (TASK07Test): 5 товаров, `pageSize = 2`, обход страниц 0..2.
 - Стартовый код:
 ```java

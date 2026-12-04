@@ -1,9 +1,8 @@
-# TASK-02. Переименовать колонки вложенного типа
+# Задание 02. Переименовать колонки вложенного типа
 
-Тема: Embedded-типы и конвертеры. Сложность: 2/10.
-
-## Что делать
-
+- Тема: Embedded-типы и конвертеры
+- Difficulty: 2/10
+- Что нужно сделать:
 Добавить на поле `basePrice` в `com.example.jpalab.entity.Offer`
 `@AttributeOverrides` так, чтобы колонки вложенного `Money`
 назывались `base_amount` (для `amount`) и `base_currency`
@@ -11,14 +10,18 @@
 
 Дефолтные колонки `amount` и `currency` должны исчезнуть
 из таблицы `offer`.
-
-## Как проверить
+- Стартовый код:
+```java
+// com.example.jpalab.entity.Offer — добавить на поле basePrice @AttributeOverrides
+// (имена колонок — см. «Что нужно сделать»)
+```
+- Тест для проверки:
 
 ```bash
 mvn -Dtest=com.example.jpalab.tasks.t18.TASK02Test#basePriceColumnsRenamedByAttributeOverrides
 ```
 
-## Критерии
+- Критерий приёмки:
 
 - сохранённый `Offer` читается: `basePrice.amount` и
   `basePrice.currency` на месте;
@@ -26,7 +29,7 @@ mvn -Dtest=com.example.jpalab.tasks.t18.TASK02Test#basePriceColumnsRenamedByAttr
   колонки `BASE_AMOUNT` и `BASE_CURRENCY`;
 - колонок `AMOUNT` и `CURRENCY` в таблице `OFFER` больше нет.
 
-## Подсказка
+- Подсказка (не решение):
 
 `@AttributeOverride` ссылается на имя ПОЛЯ вложенного класса
 (`amount`, `currency`), а не на старое имя колонки.

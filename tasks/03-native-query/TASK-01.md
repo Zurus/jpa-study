@@ -1,6 +1,6 @@
 # Задание 01. Первый native-запрос
 - Тема: Native queries
-- Difficulty: 1
+- Difficulty: 1/10
 - Что нужно сделать: Добавьте в `ProductRepository` первый native-запрос: все товары дороже заданной цены, `SELECT *` из таблицы `products`, возврат `List<Product>`. Тест на 3 товарах создан заранее (TASK01Test).
 - Стартовый код:
 ```java

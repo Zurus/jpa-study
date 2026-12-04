@@ -1,6 +1,6 @@
 # Задание 06. Native + пагинация (Pageable)
 - Тема: Native queries
-- Difficulty: 6
+- Difficulty: 6/10
 - Что нужно сделать: Добавьте в `ProductRepository` native-запрос, возвращающий `Page<Product>`: все товары, последний параметр — `Pageable`. Тест создан заранее (TASK06Test): 5 товаров, `pageSize = 2`, обход страниц 0..2.
 - Стартовый код:
 ```java

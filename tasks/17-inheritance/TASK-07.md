@@ -1,9 +1,8 @@
-# TASK-07. JOINED: иерархия Vehicle / Car / Bus
+# Задание 07. JOINED: иерархия Vehicle / Car / Bus
 
-Тема: Entity Inheritance. Сложность: 7/10.
-
-## Что делать
-
+- Тема: Наследование сущностей (Entity Inheritance)
+- Difficulty: 7/10
+- Что нужно сделать:
 Создать отдельную иерархию со стратегией `JOINED`
 (пакет `com.example.jpalab.entity.vehicle`):
 
@@ -18,14 +17,18 @@
 
 Только `lombok`-геттеры/сеттеры и конструктор по умолчанию.
 Методы сервиса не требуются.
-
-## Как проверить
+- Стартовый код:
+```java
+// TODO: создать классы Vehicle, Car, Bus в пакете com.example.jpalab.entity.vehicle
+// (поля, таблицы, стратегии — см. «Что нужно сделать»)
+```
+- Тест для проверки:
 
 ```bash
 mvn -Dtest=com.example.jpalab.tasks.t17.TASK07Test#joinedHierarchyBaseTablePlusSubclassTables
 ```
 
-## Критерии
+- Критерий приёмки:
 
 - `persist(Car)` создаёт строку и в `vehicles`, и в `cars`
   (связь по общему `id`), `vtype` заполнен;
@@ -34,7 +37,7 @@ mvn -Dtest=com.example.jpalab.tasks.t17.TASK07Test#joinedHierarchyBaseTablePlusS
 - полиморфный запрос по `Vehicle` видит оба подкласса;
 - `em.find(Vehicle.class, id)` возвращает `Car`.
 
-## Подсказка
+- Подсказка (не решение):
 
 При JOINED запись разбивается по уровням иерархии — именно
 количество prepared statement отличает её от SINGLE_TABLE.

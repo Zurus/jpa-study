@@ -1,7 +1,7 @@
 # Задание 09. Приоритет and/or: явная группировка
 
 - Тема: Specification: динамические предикаты
-- Difficulty: 9
+- Difficulty: 9/10
 - Что нужно сделать: В `ProductSpecifications` добавьте статический метод
   `namedAndPricedOrScarce(String nameFragment, BigDecimal minPrice, Integer maxStock)`,
   возвращающий `Specification<Product>`: товар подходит, если `name` содержит

@@ -1,14 +1,9 @@
-# TASK-02. PESSIMISTIC_READ: ожидание незакоммиченной записи
+# Задание 02. PESSIMISTIC_READ: ожидание незакоммиченной записи
 
-Тема: пессимистичная блокировка. Сложность: 2/10.
-
-## Что делать
-
+- Тема: Пессимистичная блокировка
+- Difficulty: 2/10
+- Что нужно сделать:
 Добавить метод в `com.example.jpalab.repository.ProductRepository`:
-
-```java
-Optional<Product> findByNamePessimisticRead(String name);
-```
 
 Поиск товара по имени с блокировкой уровня `PESSIMISTIC_READ`.
 
@@ -16,14 +11,17 @@ Optional<Product> findByNamePessimisticRead(String name);
 закоммитила (строка «под» pending-записью, блокировка держится).
 Блокирующее чтение этой строки должно дождаться commit записи — и
 вернуть уже закоммиченное новое значение, а не устаревший снимок.
-
-## Как проверить
+- Стартовый код:
+```java
+Optional<Product> findByNamePessimisticRead(String name);
+```
+- Тест для проверки:
 
 ```bash
 mvn -Dtest=com.example.jpalab.tasks.t20.TASK02Test#pessimisticReadWaitsForUncommittedWriter
 ```
 
-## Критерии
+- Критерий приёмки:
 
 - блокирующее чтение не возвращает результат, пока UPDATE другой
   транзакции не закоммичен;
@@ -32,7 +30,7 @@ mvn -Dtest=com.example.jpalab.tasks.t20.TASK02Test#pessimisticReadWaitsForUncomm
 - обычное `findByName` (без `@Lock`) не подходит: под READ COMMITTED
   оно не ждёт pending-UPDATE и сразу вернёт старое значение.
 
-## Подсказка
+- Подсказка (не решение):
 
 `@Lock(LockModeType.PESSIMISTIC_READ)` + тот же `@Query`, что и в
 задании 01. Не забудьте: «читает новое значение» — это поведение

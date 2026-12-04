@@ -1,6 +1,6 @@
 # Задание 07. Пагинация Pageable в derived query
 - Тема: Derived queries (вывод запроса из имени метода)
-- Difficulty: 7
+- Difficulty: 7/10
 - Что нужно сделать: Добавьте в `ProductRepository` derived query, возвращающий `Page<Product>`: товары, у которых имя совпадает с LIKE-паттерном (без учёта регистра, например «Item%»), последний параметр — `Pageable`. Тест создан заранее (TASK07Test): он проверяет пагинацию на 6 товарах.
 - Стартовый код:
 ```java

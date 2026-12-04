@@ -1,6 +1,6 @@
 # Задание 07. LEFT JOIN в проекции: товары без категории
 - Тема: Проекции
-- Difficulty: 7
+- Difficulty: 7/10
 - Что нужно сделать: (1) Создайте интерфейс-проекцию `ProductNameCategory` в пакете `com.example.jpalab.dto` с getter'ами `String getProductName()`, `String getCategoryName()`. (2) В `ProductRepository` добавьте БЕЗПАРАМЕТРНЫЙ JPQL-метод `List<ProductNameCategory> namesWithOptionalCategory()`: имя товара + имя категории (или null) для ВСЕХ товаров, включая те, у которых категории нет. Сортировка — по имени товара по возрастанию.
 - Стартовый код:
 ```java

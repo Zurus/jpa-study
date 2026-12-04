@@ -1,6 +1,6 @@
 # Задание 01. Bean Validation: ограничение длины имени товара
 - Тема: Нюансы (Bean Validation)
-- Difficulty: 1
+- Difficulty: 1/10
 - Что нужно сделать: Добавьте в сущность `Product` (`src/main/java/com/example/jpalab/entity/Product.java`) на поле `name` аннотацию `@Size(max = 100)`. Граница инклюзивная: имя ровно в 100 символов сохраняется, имя на 101 символ отклоняется `jakarta.validation.ConstraintViolationException` на flush/commit, транзакция откатывается, строка в БД не появляется.
 - Стартовый код:
 ```java

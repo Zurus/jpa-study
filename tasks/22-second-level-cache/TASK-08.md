@@ -11,11 +11,11 @@ SELECT, второй в новой транзакции — 0 SQL).
 - Стартовый код:
 ```java
 // Book.java — TODO: сменить usage на TRANSACTIONAL (сущность и genres)
-@Cache(usage = CacheConcurrencyStrategy.TRANSACTIONAL) // TODO
+@Cache(usage = CacheConcurrencyStrategy.READ_WRITE) // → TRANSACTIONAL
 @Entity
 @Table(name = "books")
 public class Book { ...
-    @Cache(usage = CacheConcurrencyStrategy.TRANSACTIONAL) // TODO
+    @Cache(usage = CacheConcurrencyStrategy.READ_WRITE) // → TRANSACTIONAL
     @ElementCollection(fetch = FetchType.LAZY)
     ...
 }

@@ -1,6 +1,6 @@
 # Задание 04. Перенос товара между категориями
 - Тема: @OneToMany (Category → products)
-- Difficulty: 4
+- Difficulty: 4/10
 - Что нужно сделать: Добавьте в `ProductLifecycleService` метод `void moveProductToCategory(Long productId, Long targetCategoryId)` — в своей транзакции перенести товар: убрать его из коллекции текущей категории, добавить в коллекцию целевой категории и обновить обратную ссылку (`product.setCategory(target)`). Заранее созданный тест (TASK04Test) проверяет: ровно один UPDATE по товару (смена `category_id`), без INSERT/DELETE, строка товара одна и та же.
 - Стартовый код:
 ```java

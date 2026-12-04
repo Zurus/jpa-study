@@ -1,16 +1,9 @@
-# TASK-10. Сравнение стратегий по стоимости persist
+# Задание 10. Сравнение стратегий по стоимости persist
 
-Тема: Entity Inheritance. Сложность: 10/10.
-
-## Что делать
-
+- Тема: Наследование сущностей (Entity Inheritance)
+- Difficulty: 10/10
+- Что нужно сделать:
 Добавить метод в `com.example.jpalab.service.ProductHierarchyService`:
-
-```java
-public Map<String, Integer> persistStatementCounts() {
-    // TODO
-}
-```
 
 Метод по очереди persist-ит (с flush) по одной новой сущности
 из каждой иерархии — `DigitalProduct` (SINGLE_TABLE), `Car`
@@ -22,20 +15,25 @@ prepared statement через Hibernate `Statistics`.
 - `"singleTable"` → число prepared statement при persist цифрового товара;
 - `"joined"` → то же для `Car`;
 - `"tablePerClass"` → то же для `PdfDocument`.
-
-## Как проверить
+- Стартовый код:
+```java
+public Map<String, Integer> persistStatementCounts() {
+    // TODO
+}
+```
+- Тест для проверки:
 
 ```bash
 mvn -Dtest=com.example.jpalab.tasks.t17.TASK10Test#persistStatementCountsPerStrategy
 ```
 
-## Критерии
+- Критерий приёмки:
 
 - `singleTable = 1` (один INSERT в общую таблицу);
 - `joined = 2` (INSERT в корень + INSERT в подкласс);
 - `tablePerClass = 2` (next value последовательности + INSERT).
 
-## Подсказка
+- Подсказка (не решение):
 
 `Statistics` доступен через
 `entityManager.unwrap(Session.class).getSessionFactory().getStatistics()`;

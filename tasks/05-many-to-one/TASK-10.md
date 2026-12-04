@@ -1,6 +1,6 @@
 # Задание 10. Откат транзакции: FK возвращается
 - Тема: @ManyToOne (Product → Category)
-- Difficulty: 10
+- Difficulty: 10/10
 - Что нужно сделать: Добавьте в `ProductLifecycleService` метод `void moveProductToCategory(Long productId, String categoryName)` — в транзакции (простой `@Transactional`, REQUIRED — вливается в транзакцию вызывающего кода) загрузить товар и перевести его в существующую категорию по имени. Заранее созданный тест (TASK10Test, `@SpringBootTest` + `TransactionTemplate`) вызывает ваш метод внутри внешней транзакции, которая завершается ОТКАТОМ, и доказывается: в новой транзакции товар снова в категории A — и по значению FK в БД, и по состоянию при свежей загрузке.
 - Стартовый код:
 ```java

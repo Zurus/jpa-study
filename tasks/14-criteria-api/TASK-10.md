@@ -1,7 +1,7 @@
 # Задание 10. GROUP BY + HAVING через Criteria
 
 - Тема: Criteria API: программные запросы
-- Difficulty: 10
+- Difficulty: 10/10
 - Что нужно сделать: В `ProductCriteriaService` добавьте метод
   `findCategoryNamesWithAveragePriceAtLeast(BigDecimal minAverage)`,
   возвращающий `List<String>`: имена категорий, где средняя цена товаров

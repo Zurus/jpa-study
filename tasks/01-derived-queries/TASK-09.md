@@ -1,6 +1,6 @@
 # Задание 09. N+1: derived query + LAZY-ассоциация
 - Тема: Derived queries (вывод запроса из имени метода)
-- Difficulty: 9
+- Difficulty: 9/10
 - Что нужно сделать: Добавьте в `ProductRepository` метод derived query, возвращающий все товары с ценой больше заданной. Тест создан заранее (TASK09Test): 3 товара в разных категориях; в цикле по результату доступ к `product.getCategory().getName()`; число SELECT-запросов считается через Hibernate Statistics (счётчик prepared statements), объяснение — в комментарии к тесту.
 - Стартовый код:
 ```java

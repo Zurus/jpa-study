@@ -1,9 +1,8 @@
-# TASK-08. TABLE_PER_CLASS: иерархия Document / PdfDocument / OdtDocument
+# Задание 08. TABLE_PER_CLASS: иерархия Document / PdfDocument / OdtDocument
 
-Тема: Entity Inheritance. Сложность: 8/10.
-
-## Что делать
-
+- Тема: Наследование сущностей (Entity Inheritance)
+- Difficulty: 8/10
+- Что нужно сделать:
 Создать отдельную иерархию со стратегией `TABLE_PER_CLASS`
 (пакет `com.example.jpalab.entity.document`):
 
@@ -17,14 +16,18 @@
 
 Только `lombok`-геттеры/сеттеры и конструктор по умолчанию.
 Методы сервиса не требуются.
-
-## Как проверить
+- Стартовый код:
+```java
+// TODO: создать классы Document, PdfDocument, OdtDocument в пакете com.example.jpalab.entity.document
+// (поля, таблицы, стратегии — см. «Что нужно сделать»)
+```
+- Тест для проверки:
 
 ```bash
 mvn -Dtest=com.example.jpalab.tasks.t17.TASK08Test#tablePerClassSeparateTablesFullColumns
 ```
 
-## Критерии
+- Критерий приёмки:
 
 - `PdfDocument` живёт только в `pdf_documents`, `OdtDocument` —
   только в `odt_documents`;
@@ -33,7 +36,7 @@ mvn -Dtest=com.example.jpalab.tasks.t17.TASK08Test#tablePerClassSeparateTablesFu
 - полиморфный запрос по `Document` — ровно **1** prepared
   statement (UNION по таблицам подклассов).
 
-## Подсказка
+- Подсказка (не решение):
 
 `TABLE_PER_CLASS` не поддерживает `IDENTITY` (union-subclass):
 используйте `@GeneratedValue(strategy = SEQUENCE, generator = ...)`

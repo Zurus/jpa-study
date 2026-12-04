@@ -1,17 +1,9 @@
-# TASK-09. Изолированная внутренняя граница: «откат только внутренней части»
+# Задание 09. Изолированная внутренняя граница: «откат только внутренней части»
 
-Тема: `@Transactional`: propagation и rollback. Сложность: 9/10.
-
-## Что делать
-
+- Тема: @Transactional: propagation и rollback
+- Difficulty: 9/10
+- Что нужно сделать:
 Добавить метод в `com.example.jpalab.service.ProductService`:
-
-```java
-@Transactional
-public boolean transferStockSafely(Long fromId, Long toId, int amount) {
-    // TODO
-}
-```
 
 Поведение:
 
@@ -36,14 +28,20 @@ public boolean transferStockSafely(Long fromId, Long toId, int amount) {
 не поддерживает savepoints (проверено экспериментально), Hibernate 6 не
 имеет `Session.savepoint`. Семантика «вложенный» отката достигается
 внутренней REQUIRES_NEW-транзакцией.
-
-## Как проверить
+- Стартовый код:
+```java
+@Transactional
+public boolean transferStockSafely(Long fromId, Long toId, int amount) {
+    // TODO
+}
+```
+- Тест для проверки:
 
 ```bash
 mvn -Dtest=com.example.jpalab.tasks.t19.TASK09Test#innerBoundaryRollsBackOnlyInnerPart
 ```
 
-## Критерии
+- Критерий приёмки:
 
 - случай A (склады 10 и 5, перенос 4): возвращает `true`, в БД 6 и 9,
   `Order` создан;
@@ -53,7 +51,7 @@ mvn -Dtest=com.example.jpalab.tasks.t19.TASK09Test#innerBoundaryRollsBackOnlyInn
 - во внешнюю транзакцию сбой внутренней не «пробрасывается»:
   внешний коммит происходит в обоих случаях.
 
-## Подсказка
+- Подсказка (не решение):
 
 Ключ — ГРАНИЦА: всё, что между открытием внутренней транзакции и её
 commit/rollback, живёт своей жизнью. Внешний метод видит только

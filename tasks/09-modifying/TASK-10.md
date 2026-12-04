@@ -1,6 +1,6 @@
 # Задание 10. Оба флага в реальной транзакции
 - Тема: @Modifying
-- Difficulty: 10
+- Difficulty: 10/10
 - Что нужно сделать: Добавить в `ProductRepository` метод с точной сигнатурой из «Стартового кода»: bulk UPDATE «stock := stock − :penalty» для товаров категории (по имени), у которых `stock >= :penalty`. Обязательны ОБА флага: `flushAutomatically = true` (pending-изменения PC видны bulk-запросу) и `clearAutomatically = true` (PC очищается после запроса). Тест уже создан (`TASK10Test`, `@SpringBootTest` + `TransactionTemplate`): перед вызовом stock P1 «грязный» в PC (8, не flush-нут; в БД 10), P2 = 3; penalty = 5.
 - Стартовый код:
 ```java

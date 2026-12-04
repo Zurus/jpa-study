@@ -1,17 +1,9 @@
-# TASK-01. Перенос склада с атомарностью по умолчанию
+# Задание 01. Перенос склада с атомарностью по умолчанию
 
-Тема: `@Transactional`: propagation и rollback. Сложность: 1/10.
-
-## Что делать
-
+- Тема: @Transactional: propagation и rollback
+- Difficulty: 1/10
+- Что нужно сделать:
 Добавить метод в `com.example.jpalab.service.ProductService`:
-
-```java
-@Transactional
-public void transferStock(Long fromId, Long toId, int amount) {
-    // TODO
-}
-```
 
 Перенос `amount` единиц со склада источника на склад получателя в одной
 транзакции. Порядок операций:
@@ -26,21 +18,27 @@ public void transferStock(Long fromId, Long toId, int amount) {
 
 Требование: при сбое транзакция откатывается целиком, включая уже
 записанный UPDATE получателя.
-
-## Как проверить
+- Стартовый код:
+```java
+@Transactional
+public void transferStock(Long fromId, Long toId, int amount) {
+    // TODO
+}
+```
+- Тест для проверки:
 
 ```bash
 mvn -Dtest=com.example.jpalab.tasks.t19.TASK01Test#transferStockRollsBackPartialUpdateOnInsufficientStock
 ```
 
-## Критерии
+- Критерий приёмки:
 
 - склад 10/5, перенос 4: после возврата метода БД хранит 6 и 9;
 - склад 3/0, перенос 5: метод бросает `IllegalArgumentException`, в БД
   остаются 3 и 0 (UPDATE получателя, записанный до срыва, откатился);
 - тест читает БД нативным SELECT в отдельной транзакции.
 
-## Подсказка
+- Подсказка (не решение):
 
 `@Transactional` без атрибутов — дефолтный сценарий: unchecked-
 исключение (наследник `RuntimeException`) откатывает транзакцию.

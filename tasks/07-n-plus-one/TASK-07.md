@@ -1,6 +1,6 @@
 # Задание 07. Сравнение: LAZY vs JOIN FETCH vs @EntityGraph
 - Тема: N+1 и стратегии загрузки (JOIN FETCH / @EntityGraph / batch fetching)
-- Difficulty: 7
+- Difficulty: 7/10
 - Что нужно сделать: Тест создан заранее (TASK07Test): ОДИН тест с тремя фазами на одних и тех же 4 товарах (4 категории). Фаза 1 — `findAll` + доступ к категориям (чистый LAZY); фаза 2 — `JOIN FETCH`-метод `findAllWithCategoryJoined` (добавьте в `ProductRepository` по заданию 03, если ещё не добавили); фаза 3 — `@EntityGraph`-метод `findAllByPriceGreaterThan` (добавьте по заданию 04). В каждой фазе: `em.clear()`, сброс статистики, замер. «Таблица» результатов собрана в ассертах.
 - Стартовый код:
 ```java

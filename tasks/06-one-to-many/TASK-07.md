@@ -1,6 +1,6 @@
 # Задание 07. Каскад удаления: порядок DELETE-ов
 - Тема: @OneToMany (Category → products)
-- Difficulty: 7
+- Difficulty: 7/10
 - Что нужно сделать: Добавьте в `ProductLifecycleService` метод `void deleteCategoryWithCascade(Long categoryId)` — в своей транзакции удалить категорию по id; каскад (`CascadeType.ALL` включает REMOVE) должен сам удалить все её товары. Заранее созданный тест (TASK07Test): категория с 3 товарами; после одного удаления категории в БД 4 DELETE-а (сначала товары, затем категория — иначе нарушится FK).
 - Стартовый код:
 ```java

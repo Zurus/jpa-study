@@ -1,7 +1,7 @@
 # Задание 10. Полная динамическая спецификация
 
 - Тема: Specification: динамические предикаты
-- Difficulty: 10
+- Difficulty: 10/10
 - Что нужно сделать: В `ProductSpecifications` добавьте статический метод
   `search(BigDecimal priceFrom, BigDecimal priceTo, String categoryName, Integer minStock)`,
   возвращающий `Specification<Product>` — универсальный динамический фильтр:

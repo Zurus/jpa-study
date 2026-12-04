@@ -1,6 +1,6 @@
 # Задание 05. Auditing: добавить @CreatedDate в сущность Order
 - Тема: Нюансы (Auditing)
-- Difficulty: 5
+- Difficulty: 5/10
 - Что нужно сделать: Включите аудит в сущность `Order` (`src/main/java/com/example/jpalab/entity/Order.java`): (1) добавьте поле `LocalDateTime createdAt` с аннотацией `@CreatedDate` (имя поля должно быть именно `createdAt` — тест проверяет геттер `getCreatedAt()` через рефлексию); (2) добавьте на класс аннотацию `@EntityListeners(AuditingEntityListener.class)`. После этого при сохранении заказа аудитор заполнит поле без нашего кода, а в таблице `orders` появится колонка `created_at`.
 - Стартовый код:
 ```java

@@ -1,6 +1,6 @@
 # Задание 02. Добавление товара в managed-коллекцию
 - Тема: @OneToMany (Category → products)
-- Difficulty: 2
+- Difficulty: 2/10
 - Что нужно сделать: Добавьте в `ProductLifecycleService` метод `void addProductToCategory(Long categoryId, String productName, BigDecimal price, int stock)` — в своей транзакции: загрузить managed-категорию, создать НОВЫЙ товар (без явного `setCategory` у товара — достаточно `category.getProducts().add(product)`), сохранить. Заранее созданный тест (TASK02Test) проверяет: в БД появился один INSERT товара (без UPDATE-а категории), `category_id` у товара установлен, managed-коллекция содержит товар.
 - Стартовый код:
 ```java

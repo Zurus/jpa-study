@@ -1,9 +1,8 @@
-# TASK-08. Вложенный @Embeddable с overrides внутри
+# Задание 08. Вложенный @Embeddable с overrides внутри
 
-Тема: Embedded-типы и конвертеры. Сложность: 8/10.
-
-## Что делать
-
+- Тема: Embedded-типы и конвертеры
+- Difficulty: 8/10
+- Что нужно сделать:
 Создать `com.example.jpalab.entity.PriceRange`
 (именно этот FQCN) — `@Embeddable` с полями
 `min` и `max`, оба типа `Money` и оба `@Embedded`.
@@ -14,14 +13,18 @@
 
 Добавить в `com.example.jpalab.entity.Offer` поле
 `priceRange` типа `PriceRange` с `@Embedded`.
-
-## Как проверить
+- Стартовый код:
+```java
+// TODO: создать @Embeddable com.example.jpalab.entity.PriceRange (min/max: Money)
+// + новое поле priceRange в Offer (см. «Что нужно сделать»)
+```
+- Тест для проверки:
 
 ```bash
 mvn -Dtest=com.example.jpalab.tasks.t18.TASK08Test#nestedEmbeddableWithInternalOverrides
 ```
 
-## Критерии
+- Критерий приёмки:
 
 - для сохранённого `Offer` в таблице `offer` читаются
   `min_amount = 5.00`, `min_currency = EUR`,
@@ -29,7 +32,7 @@ mvn -Dtest=com.example.jpalab.tasks.t18.TASK08Test#nestedEmbeddableWithInternalO
 - без `@AttributeOverrides` внутри `PriceRange` два вложенных
   `Money` снова запишутся в общие колонки.
 
-## Подсказка
+- Подсказка (не решение):
 
 `@AttributeOverrides` разрешено писать на `@Embeddable`-классе
 самом (тогда они действуют на все его вхождения) или на каждом

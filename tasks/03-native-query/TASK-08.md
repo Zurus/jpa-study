@@ -1,6 +1,6 @@
 # Задание 08. NULL в native SQL
 - Тема: Native queries
-- Difficulty: 8
+- Difficulty: 8/10
 - Что нужно сделать: Добавьте в `ProductRepository` native-запрос, возвращающий товары без категории (`category_id IS NULL`). Отдельно в тесте (динамический запрос) проверяется поведение условия `category_id = :id` при значении `null`. Тест создан заранее (TASK08Test). На 3 товарах: 2 с категорией, 1 без.
 - Стартовый код:
 ```java

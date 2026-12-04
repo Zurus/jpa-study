@@ -1,6 +1,6 @@
 # Задание 08. Ловушка: «устаревшая» сущность переписывает bulk UPDATE
 - Тема: @Modifying
-- Difficulty: 8
+- Difficulty: 8/10
 - Что нужно сделать: Добавьте в `ProductRepository` метод `int raiseAllPricesBy(@Param("delta") BigDecimal delta)` — `@Modifying` (без флагов) bulk UPDATE «price = price + :delta у ВСЕХ товаров». Заранее созданный тест (TASK08Test) демонстрирует ловушку bulk UPDATE БЕЗ `clearAutomatically`: товар A загружен в PC (цена 100), выполнен bulk +100 (в БД A = 200), затем у «устаревшего» managed-объекта A «невинно» меняется поле `stockQuantity = 5` и вызывается `em.flush()`.
 - Стартовый код:
 ```java

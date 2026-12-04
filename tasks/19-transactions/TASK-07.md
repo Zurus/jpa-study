@@ -1,16 +1,9 @@
-# TASK-07. TransactionTemplate: commit до срыва следующего шага
+# Задание 07. TransactionTemplate: commit до срыва следующего шага
 
-Тема: `@Transactional`: propagation и rollback. Сложность: 7/10.
-
-## Что делать
-
+- Тема: @Transactional: propagation и rollback
+- Difficulty: 7/10
+- Что нужно сделать:
 Добавить метод в `com.example.jpalab.service.ProductService`:
-
-```java
-public void transferStockCommittedFirst(Long fromId, Long toId, int amount) {
-    // TODO
-}
-```
 
 Поведение: БЕЗ `@Transactional` на самом методе выполнить перенос
 `amount` со склада источника на склад получателя (снять, прибавить,
@@ -22,14 +15,19 @@ public void transferStockCommittedFirst(Long fromId, Long toId, int amount) {
 
 Требование: к моменту исключения перенос уже закоммичен — откатывать
 нечего.
-
-## Как проверить
+- Стартовый код:
+```java
+public void transferStockCommittedFirst(Long fromId, Long toId, int amount) {
+    // TODO
+}
+```
+- Тест для проверки:
 
 ```bash
 mvn -Dtest=com.example.jpalab.tasks.t19.TASK07Test#programmaticTemplateCommitsBeforeFailure
 ```
 
-## Критерии
+- Критерий приёмки:
 
 - склад 10/5, перенос 3;
 - метод бросает `IllegalStateException`;
@@ -37,7 +35,7 @@ mvn -Dtest=com.example.jpalab.tasks.t19.TASK07Test#programmaticTemplateCommitsBe
 - если бы перенос был внутри одной объявляющей транзакции метода,
   `IllegalStateException` откатил бы и его.
 
-## Подсказка
+- Подсказка (не решение):
 
 `TransactionTemplate` — та же транзакция, только граница открыта и
 закрыта явным кодом, а не аннотацией: всё, что выполнено до

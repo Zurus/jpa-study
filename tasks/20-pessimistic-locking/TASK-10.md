@@ -1,17 +1,9 @@
-# TASK-10. Перенос между двумя товарами: устойчивый порядок блокировок
+# Задание 10. Перенос между двумя товарами: устойчивый порядок блокировок
 
-Тема: пессимистичная блокировка. Сложность: 10/10.
-
-## Что делать
-
+- Тема: Пессимистичная блокировка
+- Difficulty: 10/10
+- Что нужно сделать:
 Добавить метод в `com.example.jpalab.service.ProductService`:
-
-```java
-@Transactional
-public void transferStockLocked(Long fromId, Long toId, int quantity) {
-    // TODO
-}
-```
 
 Перенести `quantity` единиц со склада `fromId` на склад `toId` в одной
 транзакции. Требования:
@@ -28,14 +20,20 @@ public void transferStockLocked(Long fromId, Long toId, int quantity) {
 переносов по 1 единице, стартовый барьер — максимальная конкуренция):
 при правильном порядке блокировок deadlock математически невозможен
 (цикл ожидания не замыкается), а инварианты держатся.
-
-## Как проверить
+- Стартовый код:
+```java
+@Transactional
+public void transferStockLocked(Long fromId, Long toId, int quantity) {
+    // TODO
+}
+```
+- Тест для проверки:
 
 ```bash
 mvn -Dtest=com.example.jpalab.tasks.t20.TASK10Test#parallelTransfersKeepTotalWithoutDeadlock
 ```
 
-## Критерии
+- Критерий приёмки:
 
 - все 60 переносов завершились без исключений (ни deadlock
   `CannotAcquireLockException`, ни конфликты версий);
@@ -47,7 +45,7 @@ mvn -Dtest=com.example.jpalab.tasks.t20.TASK10Test#parallelTransfersKeepTotalWit
   параллельных переносах в обе стороны замыкает цикл ожидания — H2
   жертвует транзакцией, тест красный.
 
-## Подсказка
+- Подсказка (не решение):
 
 Глобальный порядок (например, возрастание id) — стандартный способ
 убрать deadlock из многошаговых операций над несколькими строками:

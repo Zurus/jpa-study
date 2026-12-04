@@ -1,6 +1,6 @@
 # Задание 04. JOIN в native SQL
 - Тема: Native queries
-- Difficulty: 4
+- Difficulty: 4/10
 - Что нужно сделать: Добавьте в `ProductRepository` native-запрос с JOIN: товары категории, переданной по имени — через явный `JOIN ... ON` по внешнему ключу. Возврат `List<Product>`. Тест с категорией и товаром без категории создан заранее (TASK04Test).
 - Стартовый код:
 ```java

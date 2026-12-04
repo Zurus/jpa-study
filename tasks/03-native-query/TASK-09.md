@@ -1,6 +1,6 @@
 # Задание 09. Результат native-запроса — managed-сущность
 - Тема: Native queries
-- Difficulty: 9
+- Difficulty: 9/10
 - Что нужно сделать: Добавьте в `ProductRepository` native-метод `List<Product> findNativeById(@Param("id") Long id)`: `@Query(nativeQuery = true)`, возвращающий товар по id в виде сущности (`SELECT * FROM products WHERE id = :id`). Заранее созданный тест (TASK09Test) использует его, чтобы доказать: сущности из native-запроса попадают в persistence context — результат идентичен результату `em.find()` (одна и та же инстанция), а изменение такой сущности и `flush` порождают UPDATE.
 - Стартовый код:
 ```java

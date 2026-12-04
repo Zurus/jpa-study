@@ -1,6 +1,6 @@
 # Задание 06. Dirty checking: FK и поле в одном UPDATE
 - Тема: @ManyToOne (Product → Category)
-- Difficulty: 6
+- Difficulty: 6/10
 - Что нужно сделать: Добавьте в `ProductLifecycleService` метод `void updatePriceAndCategory(Long productId, BigDecimal newPrice, String categoryName)`: в своей транзакции загрузить товар, за одно «испортить» сущность сразу в двух местах — `setPrice(newPrice)` и перевести товар в существующую категорию по имени. Один flush — Hibernate должен сгенерировать ОДИН UPDATE с обеими колонками.
 - Стартовый код:
 ```java

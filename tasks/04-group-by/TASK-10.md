@@ -1,6 +1,6 @@
 # Задание 10. Page по сгруппированному запросу
 - Тема: GROUP BY / HAVING
-- Difficulty: 10
+- Difficulty: 10/10
 - Что нужно сделать: Добавьте в `ProductRepository` метод `@Query`, возвращающий `Page<Object[]>`: категории с количеством товаров (GROUP BY + LEFT JOIN), последний параметр — `Pageable`. Тест создан заранее (TASK10Test): 3 категории (2 товара, 0 товаров, 0 товаров), `pageSize = 2`; он проверяет, ЧТО именно считает Spring Data в `totalElements`.
 - Стартовый код:
 ```java

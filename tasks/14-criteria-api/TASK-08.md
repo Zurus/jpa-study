@@ -1,7 +1,7 @@
 # Задание 08. Агрегат SUM(price) по категории
 
 - Тема: Criteria API: программные запросы
-- Difficulty: 8
+- Difficulty: 8/10
 - Что нужно сделать: В `ProductCriteriaService` добавьте метод
   `sumPricesInCategory(String categoryName)`, возвращающий `BigDecimal`:
   агрегатная выборка `cb.sum(root.get("price"))` (тип запроса

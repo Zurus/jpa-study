@@ -1,6 +1,6 @@
 # Задание 09. Пагинация + LAZY: N+1 на странице и лечение @EntityGraph
 - Тема: Пагинация (Page / Slice / Pageable / Sort)
-- Difficulty: 9
+- Difficulty: 9/10
 - Что нужно сделать: Добавьте в `ProductRepository` метод с `@EntityGraph(attributePaths = "category")` и `Pageable`, возвращающий `Page<Product>` (запрос в `@Query`, имя метода фиксировано). Тест создан заранее (TASK09Test): 6 товаров / 6 категорий. (а) Страница `findAll(PageRequest.of(0, 2))` + чтение категорий элементов — замер SQL (count + данные + N по одному на каждый товар страницы). (б) Страница вашего метода + тот же цикл — замер после «лечения».
 - Стартовый код:
 ```java

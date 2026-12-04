@@ -1,6 +1,6 @@
 # Задание 07. flushAutomatically: запрос видит незаflushенные изменения
 - Тема: @Modifying
-- Difficulty: 7
+- Difficulty: 7/10
 - Что нужно сделать: Добавьте в `ProductRepository` метод `int setStockForPricedAtLeast(@Param("stock") int stock, @Param("minPrice") BigDecimal minPrice)` — `@Modifying(flushAutomatically = true)` bulk UPDATE «stock = :stock у товаров с ценой >= :minPrice» (граница включена). Заранее созданный тест (TASK07Test): цена товара A изменена в persistence context (100 → 300), но изменение НЕ flush-нуто; затем выполняется bulk UPDATE «stock = 0, где цена >= 250» — флаг `flushAutomatically` должен выгнать pending-изменение в БД ПЕРЕД bulk-запросом, чтобы WHERE увидел новую цену.
 - Стартовый код:
 ```java

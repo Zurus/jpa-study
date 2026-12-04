@@ -1,9 +1,8 @@
-# TASK-03. Доказательство режима: Session.getLockMode
+# Задание 03. Доказательство режима: Session.getLockMode
 
-Тема: пессимистичная блокировка. Сложность: 3/10.
-
-## Что делать
-
+- Тема: Пессимистичная блокировка
+- Difficulty: 3/10
+- Что нужно сделать:
 Артефакт не нужен — используются методы заданий 01 и 02
 (`findByNamePessimisticWrite` и `findByNamePessimisticRead`).
 
@@ -20,14 +19,18 @@
 это `jakarta.persistence.LockModeType`), и убедиться, что режимы
 различаются: два блокирующих поиска дают пессимистичные режимы, а
 обычный `findById` — оптимистичный.
-
-## Как проверить
+- Стартовый код:
+```java
+// артефакт студента не нужен: используются методы заданий 01 и 02
+// (findByNamePessimisticWrite / findByNamePessimisticRead)
+```
+- Тест для проверки:
 
 ```bash
 mvn -Dtest=com.example.jpalab.tasks.t20.TASK03Test#sessionReportsPessimisticModesForLockedFinds
 ```
 
-## Критерии
+- Критерий приёмки:
 
 - сущность, загруженная через `findByNamePessimisticWrite`, в сессии
   имеет режим `PESSIMISTIC_WRITE`;
@@ -37,7 +40,7 @@ mvn -Dtest=com.example.jpalab.tasks.t20.TASK03Test#sessionReportsPessimisticMode
 - проверка режима выполняется внутри той же транзакции, что и загрузка
   (после commit постоянный контекст закрыт).
 
-## Подсказка
+- Подсказка (не решение):
 
 Один и тот же `EntityManager` (прокси из `@PersistenceContext`) внутри
 `TransactionTemplate.execute` — это и есть рабочая сессия транзакции:

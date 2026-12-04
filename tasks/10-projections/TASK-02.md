@@ -1,6 +1,6 @@
 # Задание 02. Open interface projection через @Query (существующий интерфейс)
 - Тема: Проекции
-- Difficulty: 2
+- Difficulty: 2/10
 - Что нужно сделать: В `ProductRepository` добавьте JPQL-метод `List<ProductSummary> summariesInStockAtLeast(@Param("minStock") int minStock)`, использующий СУЩЕСТВУЮЩИЙ интерфейс `ProductRepository.ProductSummary` (getter'ы getName, getPrice, getStockQuantity). Запрос выбирает скалярные поля name, price, stockQuantity для товаров с остатком НЕ МЕНЬШЕ `:minStock` (граница включена), сортировка по имени по возрастанию.
 - Стартовый код:
 ```java

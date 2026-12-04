@@ -7,7 +7,7 @@
 
 - Сущности: `Product` (с `@Version`, Auditing, Bean Validation), `Category`, `Order`.
 - Репозитории, сервисы, DTO.
-- 19 тем и 190 заданий — каждое задание проверяется заранее созданным unit-тестом.
+- 27 тем и 270 заданий — каждое задание проверяется заранее созданным unit-тестом.
 - Документация: `PROJECT_SPEC.md` (спецификация), `PROGRESS.md` (ход работы).
 
 ## Темы
@@ -33,6 +33,14 @@
 | 17. Entity Inheritance | 10 | 10 | 1–10 |
 | 18. Embedded-типы и конвертеры | 10 | 10 | 1–10 |
 | 19. `@Transactional`: propagation и rollback | 10 | 10 | 1–10 |
+| 20. Пессимистичная блокировка | 10 | 10 | 1–10 |
+| 21. First-level cache | 10 | 10 | 1–10 |
+| 22. Second-level cache | 10 | 10 | 1–10 |
+| 23. N+1: обнаружение и решения | 10 | 10 | 1–10 |
+| 24. Collections: LAZY, initialization and modification | 10 | 10 | 1–10 |
+| 25. Flush и ActionQueue | 10 | 10 | 1–10 |
+| 26. JDBC batching и saveAll() | 10 | 10 | 1–10 |
+| 27. Soft delete | 10 | 10 | 1–10 |
 
 ## Как проходить задания
 
@@ -49,12 +57,11 @@
 
 ## Следующие шаги
 
-- Полный маппинг коллекций
-- Querydsl
-- Продвинутые транзакции: уровни изоляции, long-running
-- Пессимистичная блокировка
-- Second-level cache
-- Query cache
-- Hibernate Event Listeners
-- Soft delete
-- Производительность
+28. Dirty checking и snapshot
+29. LAZY proxy vs LAZY collection
+30. merge() и detached entity
+31. orphanRemoval vs cascade = REMOVE
+32. @Transactional: self-invocation
+33. Bulk operations и persistence context
+34. Custom repository implementations — опционально
+35. Keyset pagination — опционально

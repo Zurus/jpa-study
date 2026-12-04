@@ -1,7 +1,7 @@
 # Задание 05. Комбинатор or: имя ИЛИ остаток
 
 - Тема: Specification: динамические предикаты
-- Difficulty: 5
+- Difficulty: 5/10
 - Что нужно сделать: В `ProductSpecifications` добавьте статический метод
   `nameContainingOrStockAtMost(String fragment, Integer maxStock)`,
   возвращающий `Specification<Product>`: товар подходит, если `name` содержит

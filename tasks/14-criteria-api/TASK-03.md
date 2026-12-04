@@ -1,7 +1,7 @@
 # Задание 03. Выборка Path: имена вместо сущностей
 
 - Тема: Criteria API: программные запросы
-- Difficulty: 3
+- Difficulty: 3/10
 - Что нужно сделать: В `ProductCriteriaService` добавьте метод
   `findNamesByStockAtLeast(int minStock)`, возвращающий `List<String>`:
   запрос с `CriteriaQuery<String>` — в выборке `Path` (имя товара), а не

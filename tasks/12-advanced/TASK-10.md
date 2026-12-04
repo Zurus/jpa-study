@@ -1,6 +1,6 @@
 # Задание 10. Финал: полный прогон validation + auditing + @Version
 - Тема: Нюансы (Bean Validation, Auditing, @Version)
-- Difficulty: 10
+- Difficulty: 10/10
 - Что нужно сделать: В `ProductVersioningService` реализуйте метод `Map<String, Object> fullVersioningWalk(String name, BigDecimal price)` — "битва цен" одним вызовом, каждый шаг — своя `REQUIRES_NEW`-транзакция: (1) `persist` продукта с ценой `price`; (2) проверка аудита — `created_at` и `updated_at` не null → ключ `auditingSet`; (3) "читатель" забирает копию (`version = 0`); (4) "победитель": `price + 10.00`, commit → ключ `versionAfterRace`; (5) "проигравший" (копия из шага 3): `price + 20.00` через `productRepository.save`, поймать `OptimisticLockingFailureException` → ключ `loserCaught`; (6) retry: `price + 30.00`, commit → ключ `finalVersion`; (7) validation: managed-копии поставить `price = -1.00` и `em.flush`, поймать `ConstraintViolationException` → ключ `validationCaught` (цена в БД от этого не меняется); (8) native-чтение финала → ключи `finalPrice`, `updatedAtMoved` (`updated_at` после шага 4 строго больше, чем до него). Возврат — `Map<String, Object>` с ключами: `id`, `auditingSet`, `versionAfterRace`, `loserCaught`, `finalPrice`, `finalVersion`, `validationCaught`, `updatedAtMoved` (типы — в README).
 - Стартовый код:
 ```java

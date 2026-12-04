@@ -1,6 +1,6 @@
 # Задание 01. Измерить N+1 на @ManyToOne
 - Тема: N+1 и стратегии загрузки (JOIN FETCH / @EntityGraph / batch fetching)
-- Difficulty: 1
+- Difficulty: 1/10
 - Что нужно сделать: Реализуйте в `ProductService` метод `List<String> listProductsWithCategoryNames()` — «наивный» сценарий: загрузить ВСЕ товары обычным `findAll()` и в цикле собрать строки вида `"<name> [<categoryName>]"` (категория LAZY — обращение к имени триггерит догрузку). Заранее созданный тест (TASK01Test) вызывает ваш метод и считает prepared statements: 1 SELECT по товарам + по одному на каждую категорию (1 + N).
 - Стартовый код:
 ```java

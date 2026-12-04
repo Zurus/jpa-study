@@ -1,6 +1,6 @@
 # Задание 06. Проекция с JOIN: сортировка по полю связанной сущности (новый record)
 - Тема: Проекции
-- Difficulty: 6
+- Difficulty: 6/10
 - Что нужно сделать: (1) Создайте record в пакете `com.example.jpalab.dto`: `public record PricedInCategory(String productName, String categoryName, BigDecimal price) {}`. (2) В `ProductRepository` добавьте JPQL-метод `List<PricedInCategory> pricedInCategories(@Param("minPrice") BigDecimal minPrice)` — конструкторное выражение с JOIN по категории: имя товара, ИМЯ категории, цена; товары с ценой НЕ МЕНЬШЕ `:minPrice` (граница включена). Сортировка: сначала по ИМЕНИ КАТЕГОРИИ по возрастанию, затем цена по убыванию, тай-брейк — id по возрастанию.
 - Стартовый код:
 ```java

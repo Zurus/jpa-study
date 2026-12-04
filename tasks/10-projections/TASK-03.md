@@ -1,6 +1,6 @@
 # Задание 03. Record DTO через конструкторное выражение в JPQL
 - Тема: Проекции
-- Difficulty: 3
+- Difficulty: 3/10
 - Что нужно сделать: В `ProductRepository` добавьте JPQL-метод `List<ProductNamePrice> cheapestInStock(@Param("minStock") int minStock)` — конструкторное выражение в СУЩЕСТВУЮЩИЙ record `com.example.jpalab.dto.ProductNamePrice(String name, BigDecimal price)`. В выборку попадают товары с остатком НЕ МЕНЬШЕ `:minStock` (граница включена), сортировка: цена по возрастанию (самые дешёвые первыми), тай-брейк — имя по возрастанию.
 - Стартовый код:
 ```java

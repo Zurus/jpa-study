@@ -1,28 +1,26 @@
-# TASK-01. Первая строковая блокировка: PESSIMISTIC_WRITE
+# Задание 01. Первая строковая блокировка: PESSIMISTIC_WRITE
 
-Тема: пессимистичная блокировка. Сложность: 1/10.
-
-## Что делать
-
+- Тема: Пессимистичная блокировка
+- Difficulty: 1/10
+- Что нужно сделать:
 Добавить метод в `com.example.jpalab.repository.ProductRepository`:
-
-```java
-Optional<Product> findByNamePessimisticWrite(String name);
-```
 
 Поиск товара по имени с пессимистичной блокировкой строки уровня
 `PESSIMISTIC_WRITE`. Метод вызывается из открытой транзакции
 (в тестах — из блока `TransactionTemplate`); во время транзакции
 строка товара заблокирована для блокирующих запросов других
 транзакций, блокировка снимается на commit/rollback.
-
-## Как проверить
+- Стартовый код:
+```java
+Optional<Product> findByNamePessimisticWrite(String name);
+```
+- Тест для проверки:
 
 ```bash
 mvn -Dtest=com.example.jpalab.tasks.t20.TASK01Test#pessimisticWriteLockBlocksConcurrentLockedRead
 ```
 
-## Критерии
+- Критерий приёмки:
 
 - блокирующий поиск внутри открытой транзакции возвращает товар;
 - конкурентный блокирующий поиск той же строки из другой транзакции
@@ -32,9 +30,8 @@ mvn -Dtest=com.example.jpalab.tasks.t20.TASK01Test#pessimisticWriteLockBlocksCon
 - обычный `findById` (без `@Lock`) в этой задаче не подходит: он строку
   не блокирует, и конкурентный поиск не будет ждать.
 
-## Подсказка
+- Подсказка (не решение):
 
-`@Lock(LockModeType.PESSIMISTIC_WRITE)` + `@Query` («select p from
-Product p where p.name = :name») — Spring Data добавит к SELECT
-`FOR UPDATE`. Строка под блокировкой — до конца транзакции, а не до
-конца метода.
+`@Lock(LockModeType.PESSIMISTIC_WRITE)` + `@Query` (поиск товара по
+имени) — Spring Data добавит к сгенерированному SELECT `FOR UPDATE`.
+Строка под блокировкой — до конца транзакции, а не до конца метода.

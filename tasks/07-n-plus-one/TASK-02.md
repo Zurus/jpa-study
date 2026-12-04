@@ -1,6 +1,6 @@
 # Задание 02. Измерить N+1 на @OneToMany
 - Тема: N+1 и стратегии загрузки (JOIN FETCH / @EntityGraph / batch fetching)
-- Difficulty: 2
+- Difficulty: 2/10
 - Что нужно сделать: Реализуйте в `ProductService` метод `Map<String, Integer> countProductsPerCategory()` — «наивный» сценарий: загрузить ВСЕ категории обычным `findAll()` и в цикле вызвать `category.getProducts().size()`; вернуть map «имя категории -> число товаров». Заранее созданный тест (TASK02Test) вызывает ваш метод и считает prepared statements: 1 SELECT по категориям + по одному на каждую LAZY-коллекцию (1 + N); размер коллекции НЕ влияет на число запросов.
 - Стартовый код:
 ```java

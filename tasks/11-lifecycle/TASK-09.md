@@ -1,6 +1,6 @@
 # Задание 09. Rollback: id присвоен, строки нет
 - Тема: Жизненный цикл Entity
-- Difficulty: 9
+- Difficulty: 9/10
 - Что нужно сделать: Реализуйте в `ProductLifecycleService` метод, который в своей REQUIRES_NEW-транзакции создаёт `Product`, вызывает `em.persist`, а затем **откатывает** транзакцию (`TransactionStatus.setRollbackOnly()` до commit) и возвращает `Long[]` `[id]` — id, который был присвоен при persist. Наблюдаем ловушку IDENTITY-стратегии: INSERT выполняется сразу при persist, id проставляется в инстанцию, но rollback отменяет запись в БД — id «существует» в памяти, а строки в таблице нет.
 - Стартовый код:
 ```java

@@ -1,6 +1,6 @@
 # Задание 03. Конвейер: bulk UPDATE → bulk DELETE
 - Тема: @Modifying
-- Difficulty: 3
+- Difficulty: 3/10
 - Что нужно сделать: Добавьте в `ProductRepository` два bulk-метода: (1) `int zeroStockForPricedAtLeast(@Param("minPrice") BigDecimal minPrice)` — `@Modifying` bulk UPDATE «stock = 0 у товаров с ценой >= :minPrice» (граница включена), возвращает число затронутых строк; (2) `int deleteZeroStockProducts()` — `@Modifying` bulk DELETE «все товары с stock = 0». Заранее созданный тест (TASK03Test) прогоняет конвейер: три товара с ценами 10/30/40 и stock 1/2/3; сначала «обнулить» stock у дорогих (цена >= 25), затем удалить все товары с нулевым stock.
 - Стартовый код:
 ```java

@@ -1,6 +1,6 @@
 # Задание 03. Bean Validation: валидация на flush, а не на setter
 - Тема: Нюансы (Bean Validation)
-- Difficulty: 3
+- Difficulty: 3/10
 - Что нужно сделать: Создайте `@Service` `ProductVersioningService` (имя бина — `productVersioningService`) с методом `void updateProductName(Long id, String name)`: `em.find` → `setName(name)` → `em.flush()` — каждая в СВОЕЙ транзакции (`TransactionTemplate`). Заранее созданный тест (TASK12/TASK03Test) вызывает его с именем `@NotBlank`-нарушением (`"   "`) на существующем `Product.name` и проверяет: (1) сам `setName` с пустым/пробельным значением исключения НЕ бросает; (2) нарушение всплывает только на `em.flush()` как `jakarta.validation.ConstraintViolationException`; (3) UPDATE в БД не выполнялся — имя, цена и `version` в строке не изменились.
 - Стартовый код:
 ```java

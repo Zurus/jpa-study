@@ -1,6 +1,6 @@
 # Задание 10. Откат транзакции: INSERT-ы коллекции отменяются
 - Тема: @OneToMany (Category → products)
-- Difficulty: 10
+- Difficulty: 10/10
 - Что нужно сделать: Добавьте в `ProductLifecycleService` метод `void addTwoProductsToCategory(Long categoryId)` — в транзакции (простой `@Transactional`, REQUIRED — вливается в транзакцию вызывающего кода) загрузить managed-категорию и добавить в её коллекцию ДВА новых товара (с уникальными именами; обратная ссылка `setCategory` + коллекция). Заранее созданный тест (TASK10Test, `@SpringBootTest` + `TransactionTemplate`): setup — закоммиченная пустая категория; затем транзакция вызывает ваш метод, делает `em.flush()` (INSERT-ы выполнены) и завершается ОТКАТОМ; проверяется, что в БД товаров нет, а свежая коллекция пуста.
 - Стартовый код:
 ```java

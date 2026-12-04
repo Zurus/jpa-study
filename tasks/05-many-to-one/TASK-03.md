@@ -1,6 +1,6 @@
 # Задание 03. Отвязка: category = null
 - Тема: @ManyToOne (Product → Category)
-- Difficulty: 3
+- Difficulty: 3/10
 - Что нужно сделать: Добавьте в `ProductLifecycleService` метод `void detachProductFromCategory(Long productId)`: в своей транзакции загрузить товар и выполнить `product.setCategory(null)`. Заранее созданный тест (TASK03Test): товар в категории A; ваш метод отвязывает его; проверяется, что FK в БД стал NULL и Hibernate корректно обработал null-значное навигационное поле (без NPE и без падения flush), а повторная загрузка (свежий persistence context) — без ошибки.
 - Стартовый код:
 ```java

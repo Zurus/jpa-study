@@ -1,7 +1,7 @@
 # Задание 02. Comparison-предикат: минимальная цена
 
 - Тема: Specification: динамические предикаты
-- Difficulty: 2
+- Difficulty: 2/10
 - Что нужно сделать: В `ProductSpecifications` добавьте статический метод
   `byPriceAtLeast(BigDecimal minPrice)`, возвращающий `Specification<Product>`:
   `price` больше или равно `minPrice` (граница включается).

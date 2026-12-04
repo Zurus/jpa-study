@@ -1,6 +1,6 @@
 # Задание 03. Проекция в Object[]
 - Тема: Native queries
-- Difficulty: 3
+- Difficulty: 3/10
 - Что нужно сделать: Добавьте в `ProductRepository` native-метод `List<Object[]> nativeIdNamePriceAbove(@Param("minPrice") BigDecimal minPrice)`: `@Query(nativeQuery = true)`, возвращающий колонки id, name, price (порядок именно такой) для товаров, цена которых строго больше `:minPrice`, отсортированных по имени. Заранее созданный тест (TASK03Test) вызывает этот метод и вручную маппит строки в record `ProductNamePrice`.
 - Стартовый код:
 ```java

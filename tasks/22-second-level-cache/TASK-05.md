@@ -10,7 +10,7 @@
 - Стартовый код:
 ```java
 // Book.java — TODO: аннотация на поле коллекции
-@Cache(usage = CacheConcurrencyStrategy.READ_WRITE) // TODO
+@Cache(usage = ...) // TODO: та же стратегия, что у сущности (см. TASK-01)
 @ElementCollection(fetch = FetchType.LAZY)
 @CollectionTable(name = "book_genres", joinColumns = @JoinColumn(name = "book_id"))
 @Column(name = "genre")

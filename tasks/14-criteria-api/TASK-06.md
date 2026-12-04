@@ -1,7 +1,7 @@
 # Задание 06. Сортировка: цена DESC, имя ASC (тай-брейк)
 
 - Тема: Criteria API: программные запросы
-- Difficulty: 6
+- Difficulty: 6/10
 - Что нужно сделать: В `ProductCriteriaService` добавьте метод
   `findSortedPriceDescNameAsc(BigDecimal minPrice)`, возвращающий
   `List<Product>`: товары с ценой `>= minPrice`, отсортированные по цене

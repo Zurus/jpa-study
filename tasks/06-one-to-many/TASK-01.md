@@ -1,6 +1,6 @@
 # Задание 01. Первый OneToMany: каскад сохранения коллекции
 - Тема: @OneToMany (Category → products)
-- Difficulty: 1
+- Difficulty: 1/10
 - Что нужно сделать: Добавьте в `ProductLifecycleService` метод `Category persistCategoryGraph(Category category)` — в своей транзакции сохранить ТОЛЬКО переданную категорию (один раз); у категории уже привязаны товары с обратной ссылкой (`product.setCategory(category)` + `category.getProducts().add(...)`). Каскад на коллекции (`cascade = ALL`) должен сохранить и товары. Метод возвращает сохранённую категорию. Заранее созданный тест (TASK01Test) строит граф в памяти (категория + 2 товара, без сохранений) и проверяет, что один вызов записал всё: 3 INSERT-а.
 - Стартовый код:
 ```java

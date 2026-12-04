@@ -1,6 +1,6 @@
 # Задание 04. Auditing: "пустой" flush не двигает @LastModifiedDate
 - Тема: Нюансы (Auditing)
-- Difficulty: 4
+- Difficulty: 4/10
 - Что нужно сделать: Добавьте в `ProductVersioningService` (бина `productVersioningService`, см. задание 03) метод `void loadAndFlushProduct(Long id)`: в своей транзакции — `em.find(id)` и `em.flush()`, ничего НЕ изменяя. Заранее созданный тест (TASK04Test) фиксирует `updated_at` до вызова (native-запрос), вызывает ваш метод, снова читает `updated_at` — и проверяет, что `@LastModifiedDate` обновляется только когда в БД реально ушёл UPDATE: после "пустого" flush значение не изменилось, а `version` остался 0.
 - Стартовый код:
 ```java

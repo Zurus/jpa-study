@@ -1,6 +1,6 @@
 # Задание 05. Dirty checking: UPDATE без явного save
 - Тема: Жизненный цикл Entity
-- Difficulty: 5
+- Difficulty: 5/10
 - Что нужно сделать: Реализуйте в `ProductLifecycleService` метод, который в своей REQUIRES_NEW-транзакции загружает товар по id (`em.find`), меняет ему цену (`setPrice`) и **заканчивает транзакцию, не вызывая save/persist/flush явно**. Наблюдаем: при flush в конце транзакции Hibernate сравнивает состояние managed-инстанции с состоянием на момент загрузки и сам генерирует `UPDATE`, увеличивая `@Version`.
 - Стартовый код:
 ```java

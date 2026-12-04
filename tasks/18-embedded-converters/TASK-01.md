@@ -1,28 +1,26 @@
-# TASK-01. Сохранить Offer с вложенным Money
+# Задание 01. Сохранить Offer с вложенным Money
 
-Тема: Embedded-типы и конвертеры. Сложность: 1/10.
-
-## Что делать
-
+- Тема: Embedded-типы и конвертеры
+- Difficulty: 1/10
+- Что нужно сделать:
 Добавить метод в `com.example.jpalab.service.OfferService`:
 
+Метод создаёт `Offer` с переданными `name`, `basePrice`
+(`Money` — `@Embeddable`) и `status`, сохраняет его и возвращает
+объект с назначенным `id`.
+- Стартовый код:
 ```java
 public Offer saveOffer(String name, Money basePrice, ProductStatus status) {
     // TODO
 }
 ```
-
-Метод создаёт `Offer` с переданными `name`, `basePrice`
-(`Money` — `@Embeddable`) и `status`, сохраняет его и возвращает
-объект с назначенным `id`.
-
-## Как проверить
+- Тест для проверки:
 
 ```bash
 mvn -Dtest=com.example.jpalab.tasks.t18.TASK01Test#saveOfferRoundTripsEmbeddedPrice
 ```
 
-## Критерии
+- Критерий приёмки:
 
 - возвращаемый объект — `Offer` с непустым `id`;
 - после `em.clear()` и `find(Offer.class, id)` читаются
@@ -30,7 +28,7 @@ mvn -Dtest=com.example.jpalab.tasks.t18.TASK01Test#saveOfferRoundTripsEmbeddedPr
   и `status`;
 - в таблице `offer` есть ровно одна строка для этого `id`.
 
-## Подсказка
+- Подсказка (не решение):
 
 `@Embedded` не требует отдельной таблицы: поля вложенного типа
 просто пишутся в колонки таблицы сущности, в которую он встроен.

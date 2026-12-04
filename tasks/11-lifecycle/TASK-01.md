@@ -1,6 +1,6 @@
 # Задание 01. Transient → Persistent: persist и commit
 - Тема: Жизненный цикл Entity
-- Difficulty: 1
+- Difficulty: 1/10
 - Что нужно сделать: В сервисе `ProductLifecycleService` (контракт — в `tasks/11-lifecycle/README.md`) реализуйте метод, который в своей REQUIRES_NEW-транзакции создаёт новый `Product` (имя, цена, остаток — из аргументов), вызывает на нём `em.persist` и закоммичивает транзакцию; метод возвращает присвоенный id. Наблюдаем: у transient-сущности id до persist не было, после commit — ровно одна строка в БД.
 - Стартовый код:
 ```java

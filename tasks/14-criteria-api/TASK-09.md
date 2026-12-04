@@ -1,7 +1,7 @@
 # Задание 09. Подзапрос: категории с дорогим товаром
 
 - Тема: Criteria API: программные запросы
-- Difficulty: 9
+- Difficulty: 9/10
 - Что нужно сделать: В `ProductCriteriaService` добавьте метод
   `findInCategoriesWithPriceAtLeast(BigDecimal threshold)`, возвращающий
   `List<Product>`: все товары (включая дешёвые) из тех категорий, в которых

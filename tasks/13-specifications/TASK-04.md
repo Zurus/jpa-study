@@ -1,7 +1,7 @@
 # Задание 04. Композиция переиспользуемых спецификаций через and
 
 - Тема: Specification: динамические предикаты
-- Difficulty: 4
+- Difficulty: 4/10
 - Что нужно сделать: В `ProductSpecifications` добавьте статический метод
   `inCategoryWithPriceAtLeast(String categoryName, BigDecimal minPrice)`,
   возвращающий `Specification<Product>`: категория (по имени `category.name`)

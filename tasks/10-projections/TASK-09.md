@@ -1,6 +1,6 @@
 # Задание 09. Проекция с JOIN: фильтр по категории + диапазон цен, 4 поля
 - Тема: Проекции
-- Difficulty: 9
+- Difficulty: 9/10
 - Что нужно сделать: (1) Создайте интерфейс-проекцию `CategoryProductPrice` в пакете `com.example.jpalab.dto` с getter'ами `String getCategoryName()`, `String getProductName()`, `BigDecimal getPrice()`, `int getStockQuantity()`. (2) В `ProductRepository` добавьте JPQL-метод `List<CategoryProductPrice> categoryProductPrices(@Param("categoryName") String categoryName, @Param("from") BigDecimal from, @Param("to") BigDecimal to)` — 4 поля через JOIN по категории (имя категории, имя товара, цена, остаток) с фильтром ОДНОВРЕМЕННО по имени категории и диапазону цен (BETWEEN, обе границы включены). Сортировка: имя категории ASC, цена ASC, имя товара ASC.
 - Стартовый код:
 ```java

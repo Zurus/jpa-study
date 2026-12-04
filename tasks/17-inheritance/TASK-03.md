@@ -1,9 +1,8 @@
-# TASK-03. SINGLE_TABLE: одна общая таблица с дискриминатором
+# Задание 03. SINGLE_TABLE: одна общая таблица с дискриминатором
 
-Тема: Entity Inheritance. Сложность: 3/10.
-
-## Что делать
-
+- Тема: Наследование сущностей (Entity Inheritance)
+- Difficulty: 3/10
+- Что нужно сделать:
 Перевести иерархию `BaseEntity → DigitalProduct / PhysicalProduct`
 на стратегию `SINGLE_TABLE`:
 
@@ -13,14 +12,18 @@
 - тип подкласса определяется по колонке-дискриминатору `ptype`.
 
 Артефакт — только аннотации на сущностях, методы не требуются.
-
-## Как проверить
+- Стартовый код:
+```java
+// существующие сущности BaseEntity / DigitalProduct / PhysicalProduct —
+// меняются ТОЛЬКО аннотации (см. «Что нужно сделать»), новые методы не нужны
+```
+- Тест для проверки:
 
 ```bash
 mvn -Dtest=com.example.jpalab.tasks.t17.TASK03Test#singleTableOneSharedTableWithDiscriminator
 ```
 
-## Критерии
+- Критерий приёмки:
 
 - в `products_base` ровно 2 строки (цифровой + физический товар);
 - у каждой строки `ptype` заполнен;
@@ -28,7 +31,7 @@ mvn -Dtest=com.example.jpalab.tasks.t17.TASK03Test#singleTableOneSharedTableWith
   у физического — только `weight`;
 - таблицы `digital_product` и `physical_product` больше не существуют.
 
-## Подсказка
+- Подсказка (не решение):
 
 На корневой сущности указываются стратегия, колонка-дискриминатор
 и имя общей таблицы. В Hibernate 6 `@Inheritance` на

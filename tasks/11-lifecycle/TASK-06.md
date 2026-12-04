@@ -1,6 +1,6 @@
 # Задание 06. Identity map в одной транзакции: одна инстанция
 - Тема: Жизненный цикл Entity
-- Difficulty: 6
+- Difficulty: 6/10
 - Что нужно сделать: Реализуйте в `ProductLifecycleService` метод, который в **одной** REQUIRES_NEW-транзакции загружает товар по id сначала через `em.find`, затем через `productRepository.findById`, и возвращает результат сравнения двух инстанций оператором `==`. Наблюдаем: primary key → одна инстанция внутри одного persistence context (identity map / первый уровень кэша); `EntityManager` и репозиторий делят один PC.
 - Стартовый код:
 ```java

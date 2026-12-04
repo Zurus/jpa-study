@@ -1,24 +1,9 @@
-# TASK-10. Пакет операций: каждая — собственная транзакция
+# Задание 10. Пакет операций: каждая — собственная транзакция
 
-Тема: `@Transactional`: propagation и rollback. Сложность: 10/10.
-
-## Что делать
-
+- Тема: @Transactional: propagation и rollback
+- Difficulty: 10/10
+- Что нужно сделать:
 Добавить два метода в `com.example.jpalab.service.ProductService`:
-
-```java
-@Transactional
-public int processStockTransfers(Long fromId, Long toId,
-                                 List<Integer> amounts, int maxToStock) {
-    // TODO
-}
-
-@Transactional(propagation = Propagation.REQUIRES_NEW)
-public void transferStockAtomically(Long fromId, Long toId,
-                                    int amount, int maxToStock) {
-    // TODO
-}
-```
 
 Поведение:
 
@@ -33,14 +18,27 @@ public void transferStockAtomically(Long fromId, Long toId,
   получателю, `flush`; если склад получателя превысил `maxToStock` —
   `IllegalStateException`; каждая такая операция живёт в собственной
   транзакции — сбой откатывает только её.
+- Стартовый код:
+```java
+@Transactional
+public int processStockTransfers(Long fromId, Long toId,
+                                 List<Integer> amounts, int maxToStock) {
+    // TODO
+}
 
-## Как проверить
+@Transactional(propagation = Propagation.REQUIRES_NEW)
+public void transferStockAtomically(Long fromId, Long toId,
+                                    int amount, int maxToStock) {
+    // TODO
+}
+```
+- Тест для проверки:
 
 ```bash
 mvn -Dtest=com.example.jpalab.tasks.t19.TASK10Test#batchTransfersCommitIndependently
 ```
 
-## Критерии
+- Критерий приёмки:
 
 - склады 10 и 5, `amounts = [2, 2, 1]`, `maxToStock = 8`;
 - первая операция (5→7) и третья (7→8) завершены; вторая (7→9 > 8)
@@ -48,7 +46,7 @@ mvn -Dtest=com.example.jpalab.tasks.t19.TASK10Test#batchTransfersCommitIndepende
 - метод возвращает 2;
 - в БД: 7 и 8 — применены только успешные переносы.
 
-## Подсказка
+- Подсказка (не решение):
 
 Два нюанса: (1) объявляющая транзакция на внешнем методе здесь —
 «рама» для цикла и catch, а не общая судьба — каждая операция

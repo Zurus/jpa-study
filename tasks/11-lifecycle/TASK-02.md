@@ -1,6 +1,6 @@
 # Задание 02. Persistent существует только внутри транзакции
 - Тема: Жизненный цикл Entity
-- Difficulty: 2
+- Difficulty: 2/10
 - Что нужно сделать: Реализуйте в `ProductLifecycleService` метод, который в первой REQUIRES_NEW-транзакции загружает товар по id (`em.find`) и проверяет `em.contains` для этой инстанции, затем — в другой REQUIRES_NEW-транзакции проверяет `em.contains` для **той же** инстанции (локальная переменная). Метод возвращает `boolean[]` `[containsInsideTx, containsAfterCommit]`. Наблюдаем: Persistent — это «находится в persistence context», а PC живёт только внутри своей транзакции; после commit инстанция Detached, но строка в БД осталась.
 - Стартовый код:
 ```java
