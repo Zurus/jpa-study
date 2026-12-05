@@ -1,0 +1,108 @@
+package com.example.jpalab.tasks.t31;
+
+import com.example.jpalab.sql.SqlCapture;
+import com.example.jpalab.tasks.TaskTestSupport;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.ApplicationContext;
+import org.springframework.jdbc.core.JdbcTemplate;
+
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * Тема 31, задание 07. orphanRemoval = true: clear() коллекции —
+ * сразу все дети становятся сиротами: при flush каждый получает
+ * физический DELETE (ровно N DELETE), родитель остаётся жив со
+ * «пустой» коллекцией в БД.
+ *
+ * Контракт задания (см. tasks/31-orphan-removal-vs-cascade/README.md):
+ * сервис com.example.jpalab.service.OrphanCascadeService, метод
+ *   Object[] clearOrphanCollection(String parentName, int childrenCount)
+ * — tx1: создаёт OrphanParent с childrenCount детьми; tx2:
+ * getChildren().clear(); отчёт [parentId, childrenBefore,
+ * childrenLeftInDb, parentStillInDb] (ожидаемо: [id, n, 0, true]).
+ *
+ * Тест НЕ транзакционный: транзакции — внутри метода студента;
+ * SQL — SqlCapture; состояние БД — native-SELECT (JdbcTemplate).
+ * До реализации тест красный: бина 'orphanCascadeService' нет.
+ */
+@SpringBootTest
+class TASK07Test {
+
+    @Autowired
+    private ApplicationContext applicationContext;
+
+    @Autowired
+    private JdbcTemplate jdbc;
+
+    @AfterEach
+    void cleanup() {
+        jdbc.execute("delete from orphan_children");
+        jdbc.execute("delete from orphan_parents");
+        jdbc.execute("delete from cascade_children");
+        jdbc.execute("delete from cascade_parents");
+    }
+
+    private Object requireService() {
+        try {
+            return applicationContext.getBean("orphanCascadeService");
+        } catch (Exception e) {
+            throw new AssertionError("Задание не реализовано: в контексте нет бина "
+                    + "'orphanCascadeService'. Создайте @Service "
+                    + "com.example.jpalab.service.OrphanCascadeService в src/main/java.", e);
+        }
+    }
+
+    private <T> T capture(java.util.function.Supplier<T> action) {
+        SqlCapture.start();
+        try {
+            return action.get();
+        } finally {
+            SqlCapture.stop();
+        }
+    }
+
+    private long count(List<String> sql, String pattern) {
+        return sql.stream().filter(q -> q.toLowerCase().contains(pattern)).count();
+    }
+
+    @Test
+    void orphanRemovalDeletesAllChildrenOnClear() {
+        String parentName = "T31-07 ORPHAN";
+        int n = 3;
+
+        Object[] r = capture(() -> TaskTestSupport.invoke(requireService(),
+                "clearOrphanCollection",
+                new Class<?>[]{String.class, int.class}, parentName, n));
+        List<String> sql = SqlCapture.statements();
+
+        assertThat(r).as("метод возвращает отчёт [parentId, childrenBefore, childrenLeftInDb, parentStillInDb]")
+                .hasSize(4);
+        Long parentId = (Long) r[0];
+        assertThat(parentId).as("id родителя").isNotNull();
+        assertThat(((Number) r[1]).longValue()).as("childrenBefore — входное число детей").isEqualTo(n);
+        assertThat(((Number) r[2]).longValue())
+                .as("orphanRemoval=true: clear() удалил из БД ВСЕХ детей")
+                .isZero();
+        assertThat(r[3]).as("родитель жив").isEqualTo(true);
+
+        assertThat(count(sql, "delete from orphan_children"))
+                .as("ровно N DELETE — по одному на каждого сироту\n" + sql)
+                .isEqualTo(n);
+        assertThat(count(sql, "delete from orphan_parents"))
+                .as("DELETE родителя нет").isEqualTo(0);
+        assertThat(count(sql, "update orphan_children"))
+                .as("без обнуления FK (UPDATE) — только DELETE").isEqualTo(0);
+
+        Integer parentsLeft = jdbc.queryForObject(
+                "select count(*) from orphan_parents where id = ?", Integer.class, parentId);
+        assertThat(parentsLeft).as("строка родителя осталась").isEqualTo(1);
+        Integer childrenLeft = jdbc.queryForObject(
+                "select count(*) from orphan_children where parent_id = ?", Integer.class, parentId);
+        assertThat(childrenLeft).as("у родителя в БД не осталось детей").isZero();
+    }
+}

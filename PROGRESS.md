@@ -13,9 +13,9 @@
   нереализованных заданий; зелёных тестов до реализации нет)
 
 ## Текущее состояние
-- Тем: 30
-- TASK-файлов: 300
-- Тестовых классов: 300
+- Тем: 31
+- TASK-файлов: 310
+- Тестовых классов: 310
 - mvn test (после темы 28): Tests run: 280, Failures: 277, Errors: 3,
   Skipped: 0 — корректная красная линия (267+10 failures — красные
   линии нереализованных заданий; 3 ожидаемых error — базовая линия
@@ -28,12 +28,15 @@
 - mvn test (после темы 30): Tests run: 300, Failures: 297, Errors: 3,
   Skipped: 0 — та же корректная красная линия + 10 новых красных
   тестов темы 30.
+- mvn test (после темы 31): Tests run: 310, Failures: 307, Errors: 3,
+  Skipped: 0 — та же корректная красная линия + 10 новых красных
+  тестов темы 31 (бина 'orphanCascadeService' нет).
 
 ## План завершения
 - [x] Тема 28: Dirty checking и snapshot
 - [x] Тема 29: LAZY proxy vs LAZY collection
 - [x] Тема 30: merge() и detached entity
-- [ ] Тема 31: orphanRemoval vs cascade = REMOVE
+- [x] Тема 31: orphanRemoval vs cascade = REMOVE
 - [ ] Тема 32: @Transactional: self-invocation
 - [ ] Тема 33: Bulk operations и persistence context
 - [ ] Тема 34: Custom repository implementations — опционально
@@ -41,7 +44,7 @@
 - [ ] Финальный аудит и README
 
 ## Следующий шаг
-Создать задания и тесты темы 31: orphanRemoval vs cascade = REMOVE.
+Создать задания и тесты темы 32: @Transactional: self-invocation.
 
 ## Детали аудита
 
@@ -252,3 +255,46 @@
   загруженную строку), flush/ActionQueue (тема 25: там — порядок
   действий очереди, здесь — SELECT/UPDATE самого merge).
 - `verify-links.sh`: 300 ссылок, ошибок 0.
+
+## Создание темы 31: orphanRemoval vs cascade = REMOVE
+
+- Файлы: `tasks/31-orphan-removal-vs-cascade/README.md` +
+  `TASK-01.md`…`TASK-10.md`; тесты
+  `src/test/java/com/example/jpalab/tasks/31-orphan-removal-vs-cascade/`
+  (пакет `com.example.jpalab.tasks.t31`), 10 тестовых классов.
+- Стартовый код (не решение): 4 сущности в `src/main/java` —
+  `com.example.jpalab.entity.orphan.OrphanParent/OrphanChild`
+  (таблицы `orphan_parents`, `orphan_children`) и
+  `com.example.jpalab.entity.cascade.CascadeParent/CascadeChild`
+  (таблицы `cascade_parents`, `cascade_children`).
+  `OrphanParent.children`: `@OneToMany(mappedBy = "parent",
+  cascade = {PERSIST, MERGE}, orphanRemoval = true)` — без REMOVE;
+  `CascadeParent.children`: `@OneToMany(mappedBy = "parent",
+  cascade = REMOVE)` — без orphanRemoval. Маппинг не менять — это
+  объект изучения.
+- Артефакт студента: `OrphanCascadeService` (бин
+  `orphanCascadeService`), 10 методов.
+- Сценарии 1:1: вынимание ребёнка из коллекции (orphanRemoval — 1
+  DELETE сироты, cascade = REMOVE — 0 DML, FK цела); em.remove
+  родителя (оба механизма — N DELETE детей + 1 DELETE родителя);
+  замена ребёнка (orphanRemoval — DELETE старого + INSERT нового,
+  cascade = REMOVE — старый жив, новый transient не сохраняется);
+  clear() (orphanRemoval — N DELETE, cascade = REMOVE — 0 DML);
+  прямое сравнение при удалении родителя (итог идентичен); ловушка:
+  матрица [f1..f6] = [true, true, true, true, true, false].
+- Факты, подтверждённые экспериментально (Hibernate 6.4.4, H2):
+  orphan-удаление — всегда физический DELETE, UPDATE с обнулением FK
+  не вырабатывается ни в одном сценарии; в этом стеке сам по себе
+  `orphanRemoval = true` PERSIST/MERGE не подразумевает (transient-дети
+  нового родителя без явного PERSIST в маппинге не сохраняются —
+  поэтому в стартовом коде PERSIST/MERGE указаны явно);
+  `cascade = REMOVE` не включает PERSIST — transient-ребёнок в
+  коллекции без явного persist не вставляется (id остаётся null).
+- Границы соблюдены: без дубля темы 24 (collections lazy
+  modification: там — механика изменения LAZY-коллекций и стоимость
+  SQL, здесь — разница в судьбе строк детей у двух маппингов),
+  темы 25 (flush/ActionQueue: там — порядок DML, здесь —
+  присутствие/отсутствие DELETE и состояние БД), темы 06 (one-to-
+  many: базовый маппинг), темы 29 (LAZY семантика не изучается),
+  темы 11 (lifecycle: состояния сущностей не объект изучения).
+- `verify-links.sh`: 310 ссылок, ошибок 0.
