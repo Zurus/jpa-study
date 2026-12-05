@@ -13,9 +13,9 @@
   нереализованных заданий; зелёных тестов до реализации нет)
 
 ## Текущее состояние
-- Тем: 31
-- TASK-файлов: 310
-- Тестовых классов: 310
+- Тем: 32
+- TASK-файлов: 320
+- Тестовых классов: 320
 - mvn test (после темы 28): Tests run: 280, Failures: 277, Errors: 3,
   Skipped: 0 — корректная красная линия (267+10 failures — красные
   линии нереализованных заданий; 3 ожидаемых error — базовая линия
@@ -31,20 +31,23 @@
 - mvn test (после темы 31): Tests run: 310, Failures: 307, Errors: 3,
   Skipped: 0 — та же корректная красная линия + 10 новых красных
   тестов темы 31 (бина 'orphanCascadeService' нет).
+- mvn test (после темы 32): Tests run: 320, Failures: 317, Errors: 3,
+  Skipped: 0 — та же корректная красная линия + 10 новых красных
+  тестов темы 32 (бина 'selfInvocationService' нет).
 
 ## План завершения
 - [x] Тема 28: Dirty checking и snapshot
 - [x] Тема 29: LAZY proxy vs LAZY collection
 - [x] Тема 30: merge() и detached entity
 - [x] Тема 31: orphanRemoval vs cascade = REMOVE
-- [ ] Тема 32: @Transactional: self-invocation
+- [x] Тема 32: @Transactional: self-invocation
 - [ ] Тема 33: Bulk operations и persistence context
 - [ ] Тема 34: Custom repository implementations — опционально
 - [ ] Тема 35: Keyset pagination — опционально
 - [ ] Финальный аудит и README
 
 ## Следующий шаг
-Создать задания и тесты темы 32: @Transactional: self-invocation.
+Создать задания и тесты темы 33: Bulk operations и persistence context.
 
 ## Детали аудита
 
@@ -298,3 +301,59 @@
   many: базовый маппинг), темы 29 (LAZY семантика не изучается),
   темы 11 (lifecycle: состояния сущностей не объект изучения).
 - `verify-links.sh`: 310 ссылок, ошибок 0.
+
+## Создание темы 32: @Transactional: self-invocation
+
+- Файлы: `tasks/32-transactional-self-invocation/README.md` +
+  `TASK-01.md`…`TASK-10.md`; тесты
+  `src/test/java/com/example/jpalab/tasks/32-transactional-self-invocation/`
+  (пакет `com.example.jpalab.tasks.t32`), 10 тестовых классов.
+- Артефакт студента: `com.example.jpalab.service.SelfInvocationService`
+  (бин `selfInvocationService`), `@Service`, поля `@PersistenceContext
+  EntityManager em` + `@Autowired @Lazy SelfInvocationService self`
+  (самовнедрённый прокси); 12 методов (10 заданий; помощники
+  `workInTx`, `privateWork`, `innerRequiresNew`); декларативные
+  `@Transactional`, persist — `Category` (таблица `categories`);
+  флаги транзакции — `TransactionSynchronizationManager` внутри
+  методов.
+- Сценарии 1:1: внешний вызов @Transactional public-метода —
+  транзакция создаётся (внутри `isActualTransactionActive()` == true,
+  после возврата — commit, строка в БД); self-invocation через `this`
+  — транзакции нет (`TransactionRequiredException` на persist, 0
+  SQL); тот же метод через самовнедрённый прокси (`self.`) —
+  транзакция создаётся (контраст в одном отчёте);
+  `@Transactional` на private-методе — CGLIB не перехватывает,
+  транзакции нет; REQUIRED внутри открытой tx теста —
+  присоединение (строка умирает вместе с внешним rollback);
+  REQUIRES_NEW внутри открытой tx теста — своя физическая (строка
+  переживает внешний rollback); RuntimeException — 1 INSERT в SQL +
+  rollback (строки нет); checked-исключение — дефолт: коммит
+  (строка есть); `rollbackFor = Exception.class` — откат по checked
+  (строки нет); ловушка — `this.innerRequiresNew(...)` (REQUIRES_NEW
+  обойдён self-invocation): при сбое внешней откатываются ОБЕ строки
+  (2 INSERT в SQL, 0 в БД), хотя при вызове через прокси «изолированная»
+  пережила бы rollback.
+- Факты, подтверждённые экспериментально (Hibernate 6.4.4, Spring
+  Boot 3.2, H2): self-invocation и private-вызов дают
+  `isActualTransactionActive() == false` и
+  `jakarta.persistence.TransactionRequiredException` на `em.persist`
+  (0 SQL); REQUIRED внутри чужой tx не коммитит сам (строка умирает с
+  внешним `setRollbackOnly`), REQUIRES_NEW — commit по возврату
+  переживает внешний rollback; unchecked-исключение откатывает
+  (INSERT в SQL есть, строки в БД нет), checked по умолчанию —
+  коммит (строка есть), `rollbackFor` перевешивает (строки нет);
+  REQUIRES_NEW через `this` молча деградирует до «внутри внешней» —
+  без исключений и логов. Рефлексия `TaskTestSupport.invoke`
+  RuntimeException транслирует как есть, checked оборачивает в
+  `AssertionError` (причина — в `getCause()`).
+- Эталонная реализация (временно в `src/main`, затем удалена):
+  10/10 зелёных; без неё 10/10 красных (нет бина);
+  полный прогон 320 тестов: 317F/3E = базовая линия + 10 новых
+  красных, регрессий нет.
+- Границы: не дублирует тему 19 (транзакции: там — семантика
+  propagation/rollback на бизнес-методах при внешней tx из теста;
+  здесь — механизм AOP-прокси и observation изнутри бина), темы 11
+  (lifecycle), темы 25 (flush/ActionQueue — числа INSERT лишь
+  сопутствующая проверка); без `@Lock`, без уровней изоляции, без
+  `noRollbackFor`/`MANDATORY`/`NESTED`.
+- `verify-links.sh`: 320 ссылок, ошибок 0.
