@@ -7,7 +7,7 @@
 
 - Сущности: `Product` (с `@Version`, Auditing, Bean Validation), `Category`, `Order`.
 - Репозитории, сервисы, DTO.
-- 27 тем и 270 заданий — каждое задание проверяется заранее созданным unit-тестом.
+- 35 тем и 350 заданий — каждое задание проверяется заранее созданным unit-тестом (10 заданий и 10 тестов на тему, difficulty 1–10 внутри темы).
 - Документация: `PROJECT_SPEC.md` (спецификация), `PROGRESS.md` (ход работы).
 
 ## Темы
@@ -41,6 +41,14 @@
 | 25. Flush и ActionQueue | 10 | 10 | 1–10 |
 | 26. JDBC batching и saveAll() | 10 | 10 | 1–10 |
 | 27. Soft delete | 10 | 10 | 1–10 |
+| 28. Dirty checking и snapshot | 10 | 10 | 1–10 |
+| 29. LAZY proxy vs LAZY collection | 10 | 10 | 1–10 |
+| 30. merge() и detached entity | 10 | 10 | 1–10 |
+| 31. orphanRemoval vs cascade = REMOVE | 10 | 10 | 1–10 |
+| 32. `@Transactional`: self-invocation | 10 | 10 | 1–10 |
+| 33. Bulk operations и persistence context | 10 | 10 | 1–10 |
+| 34. Custom repository implementations (опционально) | 10 | 10 | 1–10 |
+| 35. Keyset pagination (опционально) | 10 | 10 | 1–10 |
 
 ## Как проходить задания
 
@@ -57,11 +65,9 @@
 
 ## Следующие шаги
 
-28. Dirty checking и snapshot
-29. LAZY proxy vs LAZY collection
-30. merge() и detached entity
-31. orphanRemoval vs cascade = REMOVE
-32. @Transactional: self-invocation
-33. Bulk operations и persistence context
-34. Custom repository implementations — опционально
-35. Keyset pagination — опционально
+Все 35 тем созданы (350 заданий, 350 тестов); создание контента курса завершено.
+Дальше — реализация заданий: начинайте с темы 01 (или продолжайте с текущей темы
+по `PROGRESS.md`), прогоняя по одному тесту на задание;
+`mvn test` целиком — для общего счёта.
+Финальный аудит: дублей между 35 темами нет, раскрытых решений в `tasks/` нет,
+папки `answers/` нет.

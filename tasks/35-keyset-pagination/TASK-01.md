@@ -27,5 +27,6 @@ mvn -Dtest=com.example.jpalab.tasks.t35.TASK01Test#firstPage
 - Критерии приёмки:
   - метод возвращает id первых `size` товаров в порядке возрастания id;
   - ровно один SELECT; в SQL есть `ORDER BY` и нет `OFFSET`.
-- Подсказка (не решение): `select p.id from Product p join p.category c
-  where c.name = :cat order by p.id asc` + `setMaxResults(size)`.
+- Подсказка (не решение): для первой страницы курсор не нужен — фильтр по
+  имени категории, сортировка по возрастанию id и ровно `size` первых строк
+  через `setMaxResults`.
