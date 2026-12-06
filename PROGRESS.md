@@ -13,9 +13,9 @@
   нереализованных заданий; зелёных тестов до реализации нет)
 
 ## Текущее состояние
-- Тем: 32
-- TASK-файлов: 320
-- Тестовых классов: 320
+- Тем: 35
+- TASK-файлов: 350
+- Тестовых классов: 350
 - mvn test (после темы 28): Tests run: 280, Failures: 277, Errors: 3,
   Skipped: 0 — корректная красная линия (267+10 failures — красные
   линии нереализованных заданий; 3 ожидаемых error — базовая линия
@@ -34,6 +34,16 @@
 - mvn test (после темы 32): Tests run: 320, Failures: 317, Errors: 3,
   Skipped: 0 — та же корректная красная линия + 10 новых красных
   тестов темы 32 (бина 'selfInvocationService' нет).
+- mvn test (после темы 33): Tests run: 330, Failures: 327, Errors: 3,
+  Skipped: 0 — та же корректная красная линия + 10 новых красных
+  тестов темы 33 (бина 'bulkOperationsService' нет).
+- mvn test (после темы 34): Tests run: 340, Failures: 337, Errors: 3,
+  Skipped: 0 — та же корректная красная линия + 10 новых красных
+  тестов темы 34 (методов фрагмента нет в прокси ProductRepository:
+  «Задание не реализовано»).
+- mvn test (после темы 35): Tests run: 350, Failures: 347, Errors: 3,
+  Skipped: 0 — та же корректная красная линия + 10 новых красных
+  тестов темы 35 (бина 'keysetPaginationService' нет).
 
 ## План завершения
 - [x] Тема 28: Dirty checking и snapshot
@@ -41,13 +51,14 @@
 - [x] Тема 30: merge() и detached entity
 - [x] Тема 31: orphanRemoval vs cascade = REMOVE
 - [x] Тема 32: @Transactional: self-invocation
-- [ ] Тема 33: Bulk operations и persistence context
-- [ ] Тема 34: Custom repository implementations — опционально
-- [ ] Тема 35: Keyset pagination — опционально
+- [x] Тема 33: Bulk operations и persistence context
+- [x] Тема 34: Custom repository implementations (опциональная тема)
+- [x] Тема 35: Keyset pagination — опционально
 - [ ] Финальный аудит и README
 
 ## Следующий шаг
-Создать задания и тесты темы 33: Bulk operations и persistence context.
+Темы 01–35 созданы (350 заданий). Осталось: финальный аудит и
+README (завершение курса).
 
 ## Детали аудита
 
@@ -357,3 +368,219 @@
   сопутствующая проверка); без `@Lock`, без уровней изоляции, без
   `noRollbackFor`/`MANDATORY`/`NESTED`.
 - `verify-links.sh`: 320 ссылок, ошибок 0.
+
+## Создание темы 33: Bulk operations и persistence context
+
+- Файлы: `tasks/33-bulk-operations/README.md` +
+  `TASK-01.md`…`TASK-10.md`; тесты
+  `src/test/java/com/example/jpalab/tasks/33-bulk-operations/`
+  (пакет `com.example.jpalab.tasks.t33`), 10 тестовых классов.
+- Артефакты студента (создаёт сам, стартового кода нет): репозиторий
+  `com.example.jpalab.repository.BulkPcProbeRepository` (наследует
+  `JpaRepository<Product, Long>`, 6 @Modifying-методов: bulk UPDATE цены
+  по категории (без флага / `clearAutomatically` / `flushAutomatically`),
+  bulk DELETE по id (без флага / `clearAutomatically`), bulk DELETE по
+  категории) и сервис
+  `com.example.jpalab.service.BulkOperationsService` (бин
+  `bulkOperationsService`, `@PersistenceContext EntityManager` +
+  репозиторий + `TransactionTemplate`), 10 кумулятивных методов;
+  сущности — стартовый код без изменений (`Category` 1—N `Product`,
+  `Product` имеет `@Version` — построчные UPDATE/DELETE содержат
+  version-guard, bulk — нет: тесты разделяют запросы по этому признаку).
+- Сценарии 1:1: bulk UPDATE — изменение в БД одним запросом (rows == n,
+  1 `update products` по `category_id`, 0 построчных); managed entity
+  после bulk UPDATE — в памяти старая цена, `em.contains` == true,
+  построчных UPDATE при коммите нет (stale == не грязный), bulk-значение
+  переживает коммит; `clearAutomatically` (update) — старый экземпляр
+  detached (contains false), повторный find — новый экземпляр с новыми
+  данными; `flushAutomatically` — dirty-изменение (150) выгружено в БД
+  ПЕРЕД bulk (250): в SQL построчный UPDATE (version-guard) раньше
+  bulk-UPDATE, в БД 250 (bulk победил), в памяти 150; bulk DELETE —
+  rows == n, 1 `delete from products` по `category_id`, 0
+  `delete from categories`; «призрак» после bulk DELETE — contains true,
+  поля на месте, строки в БД нет; bulk DELETE + clearAutomatically —
+  призрака нет, повторный find — null; повторный em.find после bulk
+  UPDATE — без clear: тот же экземпляр (identity) со старыми данными,
+  с clear: новый экземпляр с новыми; коллекция родителя —
+  инициализированная хранит старые managed-объекты (сумма 200 против
+  500 в БД), неинициализированная после bulk делает новый SELECT —
+  данные свежие (250); ловушка — решение «скидка» (inMemoryTotal < 300)
+  принято по СТАРОЙ сумме 200, хотя в БД 1110 (обратная связь: в 5,5
+  раз расхождение, ни исключений, ни логов).
+- Факты, подтверждённые экспериментально (Hibernate 6.4.4, Spring Boot
+  3.2, H2): bulk UPDATE/DELETE не трогают ни managed-экземпляры, ни
+  `em.contains`; stale-экземпляр не «грязный» — построчных UPDATE при
+  коммите нет; **JPQL bulk UPDATE auto-flush'ит dirty managed-экземпляры
+  затронутой сущности даже БЕЗ flushAutomatically** (построчный UPDATE
+  с version-guard стоит перед JPQL bulk-UPDATE) — флаг делает гарантию
+  декларативной, а не случайной; `clearAutomatically` = `em.clear()`
+  после bulk (contains false, новый find — новая идентичность);
+  `flushAutomatically` = flush PC до bulk (bulk переписывает
+  выгруженное dirty-изменение, в памяти оно не меняется); bulk DELETE
+  не трогает родительские таблицы (0 `delete from categories`);
+  LAZY-коллекция: инициализированная — stale-элементы, неинициализированная
+  — свежий SELECT после bulk; bulk UPDATE не трогает `updated_at`/`version`.
+- Эталонная реализация (временно в `src/main`, затем удалена):
+  10/10 зелёных; без неё 10/10 красных (нет бина);
+  полный прогон 330 тестов: 327F/3E = базовая линия + 10 новых
+  красных, регрессий нет.
+- Границы: НЕ дублирует тему 09 (@Modifying: там — сама механика
+  bulk, первый UPDATE/DELETE, IN-параметры, обход cascade/@Version;
+  здесь bulk — ЗОНД, объект изучения — состояние PC после bulk,
+  задания 01/05 сознательно минимальны — вход в тему); темы 25
+  (flush/ActionQueue: порядок «dirty → bulk» — только как семантика
+  flushAutomatically, без изучения очереди); темы 28 (dirty checking:
+  факт «stale == не грязный» — доказательство рассинхрона, не объект
+  изучения); темы 21 (first-level cache: там — сама identity map, здесь
+  кэш целенаправленно портится извне bulk-запросом); `em.refresh()`/
+  ручной `em.clear()`, `@Lock`, уровни изоляции — вне темы (очистка —
+  только через атрибут `@Modifying`).
+- `verify-links.sh`: 330 ссылок, ошибок 0.
+
+## Создание темы 34: Custom repository implementations
+
+- Файлы: `tasks/34-custom-repository/README.md` +
+  `TASK-01.md`…`TASK-10.md`; тесты
+  `src/test/java/com/example/jpalab/tasks/34-custom-repository/`
+  (пакет `com.example.jpalab.tasks.t34`), 10 тестовых классов.
+- Артефакты студента (создаёт сам, стартового кода нет): интерфейс
+  `com.example.jpalab.repository.ProductRepositoryCustom` (10
+  сигнатур, по одной на задание, кумулятивно), класс
+  `com.example.jpalab.repository.ProductRepositoryImpl`
+  (`@Repository`, `@PersistenceContext EntityManager em`, для задания
+  07 — `@Autowired @Lazy ProductRepository self`) и одна правка в
+  стартовом `ProductRepository` — `ProductRepositoryCustom` в
+  `extends` (существующие методы не трогаются). Сущности — стартовый
+  код без изменений (`Category` 1—N `Product`). Методы студента вызываются
+  через прокси `ProductRepository` (Spring Data делегирует
+  методы Custom-интерфейса в бин-реализацию).
+- Сценарии 1:1: 01 — провода конвенции: count-запрос через em,
+  результат 3, ровно 1 select; 02 — ORDER BY по вычисленному
+  выражению `price * stockQuantity` desc + setMaxResults (топ-2 по
+  T34-A: [A3, A2]); 03 — скалярный агрегат с арифметикой
+  `coalesce(sum(price * stock), 0)`: A = 80, B = 75, пустая = 0;
+  04 — композиция двух запросов: avg (фаза 1) как параметр второго
+  (строго выше среднего: A ⇒ [A3], B ⇒ [], пустая ⇒ []), ровно 2
+  select; 05 — нативный запрос в реализации: em.createNativeQuery
+  с именами колонок (`stock_quantity`, `category_id`) и join таблиц,
+  A ⇒ [A3, A2, A1]; 06 — «максимум в каждой группе» в Java: один
+  запрос скалярных кортежей (имя, цена, имя категории) +
+  putIfAbsent-группировка (A ⇒ A3, B ⇒ B1 — связка 25 = 25 решается
+  меньшим именем, пустая C не в ответе); 07 — фрагмент-«клей»: без
+  собственного JPQL — пересечение собственных derived-методов
+  `findByCategoryName` и `findByNameIn` (добавляет студент в
+  ProductRepository) через самоинъекцию @Lazy; ровно 2 select;
+  08 — GROUP BY + бизнес-скан с ранним выходом: id первой по
+  возрастанию id категории с суммой >= порога (76 ⇒ A, 81 ⇒ null,
+  75 ⇒ A), 1 select с group by; 09 — двухфазный «агрегат → детали»:
+  group-by по (id категории, сумма) → детали победителя (A: 80 > 75
+  ⇒ [A1, A2, A3]), ровно 2 select; 10 — ловушка: запись в
+  fragment-методе без @Transactional молча теряется (проверено:
+  stock 5 → 5, не 105); с @Transactional на методе реализации —
+  1 select + 3 row-level update products (flush dirty-граф на
+  commit), в БД 11/14/11, чужая категория не тронута.
+- Фикстуры создаёт тест (не метод студента): категории T34-A/T34-B
+  (и пустая T34-C), товары T34-A1 (10×1), T34-A2 (5×4), T34-A3
+  (50×1), T34-B1 (25×1), T34-B2 (25×2); суммы по категориям
+  A = 80, B = 75; очистка `delete ... where name like 'T34-%'` в
+  @AfterEach. Тесты нетранзакционные (@SpringBootTest): SQL —
+  SqlCapture вокруг вызова, БД — native-SELECT через JdbcTemplate.
+- Факты, подтверждённые экспериментально (Hibernate 6.4.4, Spring
+  Boot 3.2, H2): fragment-методы вызываются через прокси БЕЗ
+  транзакции (isActualTransactionActive == false,
+  isSynchronizationActive == false — прокси не оборачивает методы
+  Custom-интерфейса, в отличие от derived/@Query); нетранзакционный
+  JPQL SELECT молча работает (автокоммит-сессия на запрос, сессия
+  закрывается после запроса — LAZY-прокси на возвращённых
+  сущностях инициализировать нельзя, поэтому выбираются скаляры);
+  запись без @Transactional теряется молча (em.find + изменение —
+  без исключений, БД не меняется); @Transactional на методе
+  ProductRepositoryImpl работает (CGLIB-прокси бина, коммит внутри
+  вызова, flush-UPDATE попадают в окно SqlCapture); avg(price) в этом
+  стеке возвращает Double (sum — BigDecimal): результат avg
+  принимать как Number; самоинъекция @Lazy ProductRepository в
+  фрагменте разрешает цикл зависимостей, derived-вызовы через self
+  работают.
+- Эталонная реализация (временно в `src/main`, затем удалена):
+  10/10 зелёных; без неё 10/10 красных («Задание не реализовано» —
+  метода нет в прокси); полный прогон 340 тестов: 337F/3E = базовая
+  линия + 10 новых красных, регрессий нет.
+- Границы: НЕ дублирует тему 01 (derived: имена — ингредиент
+  задания 07, конвенция не изучается); тему 02 (JPQL @Query: HQL в
+  коде фрагмента — не @Query-шаблон на интерфейсе); тему 03 (native:
+  там nativeQuery = true в @Query, здесь em.createNativeQuery в
+  реализации — другой механизм); тему 04 (GROUP BY: средство задач
+  08/09, NULL-семантика/HAVING не изучаются); тему 10 (projections:
+  новые формы проекций НЕ создаются — промежуточные Object[]-кортежи
+  это позиции строк внутреннего запроса, наружу — сущности/Map/Long/
+  int); тему 13 (Specifications: динамических предикатов нет); тему
+  14 (Criteria API: CriteriaBuilder не используется); тему 23
+  (N+1: «один запрос, а не цикл» — условие контракта на сложность
+  в Java, без Statistics/fetch-стратегий); тему 33 (bulk: запись
+  задания 10 — row-level UPDATE через dirty-checking, без
+  @Modifying, реакция PC на внешний bulk не изучается).
+- `verify-links.sh`: 340 ссылок, ошибок 0.
+
+## Создание темы 35: Keyset pagination
+
+- Файлы: `tasks/35-keyset-pagination/README.md` +
+  `TASK-01.md`…`TASK-10.md`; тесты
+  `src/test/java/com/example/jpalab/tasks/35-keyset-pagination/`
+  (пакет `com.example.jpalab.tasks.t35`), 10 тестовых классов.
+- Артефакт студента (создаёт сам, стартового кода нет):
+  `com.example.jpalab.service.KeysetPaginationService` (бин
+  `keysetPaginationService`, `@Service`, `@PersistenceContext
+  EntityManager` + `TransactionTemplate`), 10 кумулятивных методов —
+  по одному на задание. Сущности — стартовый код без изменений
+  (`Category` 1—N `Product`; уникальные ключи курсоров — `p.id` и
+  составная пара `(p.price, p.id)`).
+- Сценарии 1:1: 01 — первая keyset-страница (ORDER BY id + LIMIT,
+  без OFFSET); 02 — следующая страница `WHERE id > :lastId`
+  (null-курсор = первая, курсор за концом — пустая страница, курсор
+  строится не дублируется); 03 — hasNext без COUNT: «лишняя строка»
+  (LIMIT size+1, один SELECT, `count(` запрещён); 04 — предыдущая
+  страница: `id < :beforeId ORDER BY id DESC LIMIT size` + разворот в
+  памяти; 05 — OFFSET-«близнец» (setFirstResult/setMaxResults —
+  эталон «плохого» способа, ровно одно OFFSET в SQL); 06 —
+  демонстрация стабильности в одной транзакции: keyset-страница до и
+  после удаления строки до курсора ОДНАКОВАЯ, OFFSET-страница
+  «сдвинулась» (дубль строки предыдущей страницы), 1 DELETE, строка
+  физически удалена; 07 — составной курсор (цена, id): строго после
+  пары — дизъюнкция `price > p OR (price = p AND id > i)` (ловушки:
+  `price > :lastPrice` теряет хвост группы равных цен, `price >=`
+  повторяет группу); 08 — обратный составной курсор (строгое «перед»
+  — обратная дизъюнкция, ORDER BY desc + разворот); 09 — полная
+  итерация категории по составному курсору: каждый товар ровно один
+  раз (группы равных цен пересекают границы страниц), без OFFSET;
+  10 — deep-link: OFFSET только в РАЗОВОМ сэйке на курсор
+  (последняя строка предыдущей страницы), данные — keyset-выборкой
+  без OFFSET; результат == OFFSET-странице (итоговое сравнение с
+  Pageable-механикой).
+- Фикстуры создаёт тест (не метод студента): изолированная категория
+  T35-CAT, товары T35-P01…T35-P10 (в заданиях 07/08/09 — с группами
+  равных цен 10/20/30/40/50); очистка `delete ... where name like
+  'T35-%'` в @AfterEach. Все методы студента принимают `categoryName`
+  — страницы считаются в пределах категории. Тесты нетранзакционные
+  (@SpringBootTest): SQL — SqlCapture вокруг вызова, ожидаемый
+  порядок — native-JOIN через JdbcTemplate.
+- Факты, подтверждённые экспериментально (Hibernate 6.4.4, Spring
+  Boot 3.2, H2): `setMaxResults` → `limit ?`; `setFirstResult` →
+  `limit ? offset ?` (нижнее «offset» в SQL — по нему тесты
+  отличают OFFSET-страницу от keyset); keyset-страница — `... id > ?
+  order by ... limit ?` без OFFSET; `em.remove` + последующие JPQL-
+  чтения в одной транзакции — auto-flush DELETE перед запросом,
+  перечитывание видит удаление; `select p.id` — `List<Long>`.
+- Эталонная реализация (временно в `src/main`, затем удалена):
+  10/10 зелёных; без неё 10/10 красных (нет бина); полный прогон
+  350 тестов: 347F/3E = базовая линия + 10 новых красных,
+  регрессий нет.
+- Границы: НЕ дублирует тему 08 (Page/Slice/Pageable: API
+  Page/Slice/PageRequest не используется — изучается SQL-механика
+  ПОД Pageable (LIMIT/OFFSET) и её keyset-альтернатива; count-запросы
+  ради totalElements и N+1 внутри страницы — не тема); тему 13
+  (Specifications: динамические предикаты не строятся — курсор это
+  обычный именованный параметр); тему 23 (N+1: fetch-стратегии и
+  замеры «1+N» отсутствуют — все запросы плоские, скалярные id);
+  тему 34 (Custom repository: артефакт — сервис с JPQL, не
+  фрагменты репозитория).
+- `verify-links.sh`: 350 ссылок, ошибок 0.
