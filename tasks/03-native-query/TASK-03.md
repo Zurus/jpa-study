@@ -6,8 +6,8 @@
 ```java
 // com/example/jpalab/repository/ProductRepository.java
 
-// TODO: @Query(nativeQuery = true) — SELECT id, name, price FROM products
-//       WHERE price > :minPrice ORDER BY name
+// TODO: @Query(nativeQuery = true) — колонки id, name, price (порядок именно такой),
+//       условие price > :minPrice, сортировка по name
 List<Object[]> nativeIdNamePriceAbove(@Param("minPrice") BigDecimal minPrice);
 ```
 - Тест для проверки:

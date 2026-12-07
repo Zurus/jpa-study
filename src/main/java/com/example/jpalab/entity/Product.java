@@ -1,9 +1,11 @@
 package com.example.jpalab.entity;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.EntityListeners;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.EnumType;
@@ -31,8 +33,10 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -111,4 +115,15 @@ public class Product {
 
     @Enumerated(EnumType.STRING)
     private ProductStatus status;
+
+    // Тема 36 (Collection synchronization from DTO): элементы товара.
+    // Обратная сторона связи: владелец — ProductItem.product (mappedBy).
+    // cascade = ALL + orphanRemoval — механизм темы: элемент, исчезнувший
+    // из коллекции управляемого Product, при flush получает DELETE (сирота).
+    // Объект изучения темы 36 — прикладная синхронизация этой коллекции
+    // с входным DTO; механика самого маппинга — тема 06.
+
+    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private List<ProductItem> items = new ArrayList<>();
 }

@@ -6,7 +6,7 @@
 ```java
 // com/example/jpalab/repository/ProductRepository.java
 
-// TODO: @Query(nativeQuery = true) — SELECT name, price FROM products ORDER BY name
+// TODO: @Query(nativeQuery = true) — колонки name, price для всех товаров, сортировка по name
 List<Object[]> nativeAllNamePrice();
 ```
 - Тест для проверки:

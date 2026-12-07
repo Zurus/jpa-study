@@ -13,9 +13,9 @@
   нереализованных заданий; зелёных тестов до реализации нет)
 
 ## Текущее состояние
-- Тем: 35
-- TASK-файлов: 350
-- Тестовых классов: 350
+- Тем: 37
+- TASK-файлов: 370
+- Тестовых классов: 370
 - mvn test (после темы 28): Tests run: 280, Failures: 277, Errors: 3,
   Skipped: 0 — корректная красная линия (267+10 failures — красные
   линии нереализованных заданий; 3 ожидаемых error — базовая линия
@@ -44,6 +44,31 @@
 - mvn test (после темы 35): Tests run: 350, Failures: 347, Errors: 3,
   Skipped: 0 — та же корректная красная линия + 10 новых красных
   тестов темы 35 (бина 'keysetPaginationService' нет).
+- mvn test (после темы 36): Tests run: 360, Failures: 357, Errors: 3,
+  Skipped: 0 — та же корректная красная линия + 10 новых красных
+  тестов темы 36 (бина 'productItemsSyncService' нет); 3 errors —
+  та же базовая линия тем 17/18. Стартовый код темы 36: сущность
+  `ProductItem` (таблица `product_items`: id, name, `position`,
+  `@ManyToOne(LAZY) Product`), добавленное поле `Product.items`
+  (`@OneToMany(mappedBy = "product", cascade = ALL,
+  orphanRemoval = true)`, `@Builder.Default`), DTO `ProductItemDto`
+  (record: id, name), `ProductItemsSyncResult` (record: created,
+  updated, deleted, ignored), пустой `ProductItemRepository`.
+  Репо не содержит решений темы 36 и не содержит раскрытых решений
+  ни по одной теме.
+- mvn test (после темы 37): Tests run: 370, Failures: 367, Errors: 3,
+  Skipped: 0 — та же корректная красная линия + 10 новых красных
+  тестов темы 37 (бина 'orderAggregateService' нет); 3 errors —
+  та же базовая линия тем 17/18. Стартовый код темы 37: enum
+  `OrderStatus` (NEW/CONFIRMED/CANCELLED), сущность `OrderItem`
+  (таблица `order_items`: id, `@ManyToOne(LAZY) Product`, quantity,
+  price, `@ManyToOne Order`), изменённая сущность `Order` (product
+  стал nullable; добавлены поля status, totalAmount, items
+  `@OneToMany(mappedBy = "order", cascade = ALL, orphanRemoval =
+  true)`), DTO `OrderItemDto` (record: id, productId, quantity,
+  price), `OrderItemsSyncResult` (record: created, updated, deleted,
+  ignored), пустой `OrderItemRepository`. Репо не содержит решений
+  темы 37 и не содержит раскрытых решений ни по одной теме.
 
 ## План завершения
 - [x] Тема 28: Dirty checking и snapshot
@@ -54,12 +79,45 @@
 - [x] Тема 33: Bulk operations и persistence context
 - [x] Тема 34: Custom repository implementations (опциональная тема)
 - [x] Тема 35: Keyset pagination — опционально
+- [x] Тема 36: Collection synchronization from DTO
+- [x] Тема 37: Aggregate consistency: Order и OrderItems
 - [x] Финальный аудит и README
 
 ## Следующий шаг
-Курс создан полностью: 35 тем, 350 заданий, 350 тестов; финальный аудит и
-README выполнены. Дальше — реализация заданий студентом (с темы 01 или с
-текущей темы по этому файлу).
+Тема 37 добавлена (см. «Создание темы 37»). Дальше — реализация заданий студентом (красная линия: 370 тестов, 367 красных + 3 базовых ошибки тем 17/18).
+
+## Финальный аудит после добавления темы 36 (360 заданий)
+- Структура: 36 папок `tasks/` × (10 TASK-01…10 + README.md) и 36 папок тестов × 10
+  TASKXXTest.java — подтверждено счётчиком: 360 / 360; наборы папок в `tasks/` и
+  `src/test/.../tasks/` совпадают; ни одного файла не не хватает.
+- Дубли (все 360 заданий): идентичные сигнатуры starter-методов — 0 совпадений между
+  темами; формулировки «Что нужно сделать» — 0 совпадений. H1 без номера задания —
+  2 осознанных совпадения (не дубли: разные методы, тесты и формулировки):
+  - 02/TASK-05 ↔ 03/TASK-03 «Проекция в Object[]» — одна проекционная конструкция
+    через JPQL и native SQL (методы `idNamePriceAbove` / `nativeIdNamePriceAbove`);
+    повтор логических запросов тем 01–04 в разных формах — устоявшийся приём проекта;
+  - 19/TASK-06 ↔ 32/TASK-09 «rollbackFor: откат по checked-исключению» — один и тот же
+    факт JPA, но разные артефакты: `ProductService.adjustStock` + `OverstockLimitException`
+    + UPDATE склада (тема 19,Difficulty 6) против `SelfInvocationService.rollbackForChecked`
+    + `Exception` + INSERT категории (тема 32, Difficulty 9); в теме 32 пара 08/09
+    построена как построчный контраст «дефолт vs rollbackFor» и подводит к ловушке 32/10.
+- Решения: `answers/` отсутствует; во всех starter-блоках — только сигнатуры, TODO и
+  `UnsupportedOperationException`, тел реализации нет; в подсказках «(не решение)» полного
+  готового решения нет (проверено по всем 36 темам).
+- Исправлено при аудите (1 группа): в starter-комментариях темы 03 (TASK-03, TASK-07,
+  TASK-09) в TODO-комментариях стояли полные тексты native-запросов — по прецеденту
+  35/TASK-01/04 полные SQL-шаблоны убраны, оставлено однострочное описание требований
+  («Что нужно сделать» полностью сохраняет контракт метода; на тесты не влияет).
+- Документированные существующие решения дизайна (полные решения, оставлены как есть):
+  темы 25/26/33/34 дают в тексте задания вспомогательные JPQL/native-запросы — фокус
+  тем на механизмах (flush-очередь, батчинг, bulk, фрагменты репозитория), а не на
+  написании запроса; подсказки 14/TASK-08 (фрагмент `q.select(cb.sum(...))`) и
+  22/TASK-02/07 (однострочный доступ к Cache API) — частичные ссылки, не полные решения.
+- README.md обновлён: таблица 36 тем (10 заданий / 10 тестов / difficulty 1–10),
+  «Что внутри» и «Следующие шаги» — 360 заданий / 360 тестов, пометка об аудите.
+- Красная линия: `mvn test` = Tests run: 360, Failures: 357, Errors: 3 (базовая линия
+  тем 17/18: t17.TASK03/04, t18.TASK02), регрессий нет; 10/10 тестов темы 36 красные
+  по ожидаемому признаку (нет бина `productItemsSyncService`).
 
 ## Финальный аудит (итог)
 - Структура: 35 папок tasks/ по 10 TASK-XX.md (01–10) и 35 папок тестов по
@@ -600,3 +658,206 @@ README выполнены. Дальше — реализация заданий 
   тему 34 (Custom repository: артефакт — сервис с JPQL, не
   фрагменты репозитория).
 - `verify-links.sh`: 350 ссылок, ошибок 0.
+
+## Создание темы 36: Collection synchronization from DTO
+
+### Текущая задача
+Добавить тему 36: Collection synchronization from DTO.
+
+### Статус темы 36
+- [x] README.md
+- [x] TASK-01.md … TASK-10.md
+- [x] TASK01Test.java … TASK10Test.java
+- [x] mvn test
+
+### Следующий шаг
+Провести финальный аудит после добавления темы 36.
+
+### Детали
+- Файлы: `tasks/36-collection-synchronization/README.md` +
+  `TASK-01.md`…`TASK-10.md`; тесты
+  `src/test/java/com/example/jpalab/tasks/36-collection-synchronization/`
+  (пакет `com.example.jpalab.tasks.t36`), 10 тестовых классов.
+- Артефакт студента (создаёт сам, минимальный starter в TASK-01):
+  `com.example.jpalab.service.ProductItemsSyncService` (бин
+  `productItemsSyncService`, `@Service`), накопительный: задания
+  01–08 — один метод `synchronizeItems(Long productId,
+  List<ProductItemDto> incomingItems) → ProductItemsSyncResult`;
+  задания 09–10 — `Object[] detachedItemsModification(Long,
+  List<ProductItemDto>)` и `Object[] naiveReplaceAll(Long,
+  List<ProductItemDto>)` (демонстрация ловушек с отчётом).
+- Стартовый код (main, без решений): сущность `ProductItem` (таблица
+  `product_items`: id (IDENTITY), name, `position`,
+  `@ManyToOne(LAZY) Product`, FK `product_id`), добавленное поле
+  `Product.items` (`@OneToMany(mappedBy = "product", cascade =
+  CascadeType.ALL, orphanRemoval = true)`, `@Builder.Default`),
+  `ProductItemDto` (record: id, name), `ProductItemsSyncResult`
+  (record: created, updated, deleted, ignored), пустый
+  `ProductItemRepository`. Существующие сущности не изменялись, кроме
+  нового поля `Product.items`.
+- Сценарии 1:1: 01 — добавление нового элемента (DTO без id,
+  обратная ссылка обязательна); 02 — обновление существующего (DTO с
+  своим id, строка не пересоздаётся — id сохраняется); 03 — удаление
+  отсутствующего (orphanRemoval: ровно 1 DELETE, 0 INSERT, без
+  `repository.deleteById`); 04 — полная синхронизация (create+
+  update+delete одним вызовом, без дублей); 05 — пустая коллекция
+  (удаление всех элементов данного Product, другие продукты не
+  задеты); 06 — чужой/несуществующий id не применяется (ignored++,
+  чужая запись не изменяется и не удаляется, FK цела); 07 —
+  дублирующиеся имена новых элементов — IllegalArgumentException до
+  commit (откат, частичных изменений нет); 08 — порядок: после
+  каждой синхронизации `position` (0-based, без null) выставляется
+  каждому оставшемуся элементу в порядке входного списка;
+  09 — изменение коллекции DETACHED-продукта: DML не выполняется
+  (отчёт [inMemorySize, dbCount] = [2, 1]), вторая фаза — тот же
+  замысел через `synchronizeItems` на управляемом Product;
+  10 — антипаттерн `setItems()`: commit падает с
+  "no longer referenced" (all-delete-orphan не допускает REPLACEMENT),
+  INSERT transient-элементов откатывается, 0 DELETE, состояние БД не
+  изменилось.
+- Фикстуры создаёт тест (не метод студента): товары
+  `T36-<NN>-P#` с элементами; очистка `delete ... where name like
+  'T36-%'` в @AfterEach. Тесты нетранзакционные (@SpringBootTest):
+  сценарные транзакции — внутри методов студента, SQL — SqlCapture,
+  состояние БД (FK, `position`) — native-SELECT (JdbcTemplate).
+- Факты, подтверждённые экспериментально (Hibernate 6.4.4, Spring
+  Boot 3.2, H2): замена коллекции через `setItems()` на маппинге
+  `cascade = ALL + orphanRemoval` (= all-delete-orphan) — при
+  flush/commit `HibernateException: A collection with
+  cascade="all-delete-orphan" was no longer referenced by the owning
+  entity instance` (Spring оборачивает в `JpaSystemException`);
+  INSERTы transient-элементов, выполненные до падения, откатываются
+  вместе с транзакцией; DELETE не выполняется; изменение коллекции
+  detached-продукта вне сессии — DML не выполняется; изменение
+  управляемой коллекции на месте (add/remove) — INSERT/UPDATE/
+  orphan-DELETE по семантике; пустая входная коллекция — по одному
+  DELETE на каждый элемент данного продукта.
+- Красная линия: до реализации 10/10 красных (бина
+  'productItemsSyncService' нет, сообщение «Задание не реализовано»);
+  полный прогон после добавления темы 36: Tests run: 360, Failures:
+  357, Errors: 3 = базовая линия (350 тестов, 347F/3E) + 10 новых
+  красных; регрессий в других темах нет (новое поле `Product.items`
+  на существующие тесты не влияет).
+- Границы (PROJECT_SPEC.md, «Границы тем»): НЕ дублирует тему 06
+  (базовый маппинг @OneToMany — здесь готовый фон), тему 24
+  (поведение LAZY-коллекций: без замеров SQL инициализации и
+  stale-сценариев; 24/TASK-10 — общий механический факт «detached-
+  коллекция не сохраняется», 36/TASK-09 — тот же факт как ловушка
+  сценария синхронизации + исправление через управляемый Product),
+  тему 30 (merge/detached как жизненный цикл: здесь один конкретный
+  сценарий с коллекцией, merge как инструмент не изучается), тему 31
+  (сравнение orphanRemoval vs cascade = REMOVE: здесь orphanRemoval —
+  рабочий инструмент сценария на Product/ProductItem), темы 25/26
+  (батчинг: измеряется только присутствие DML и итоговое состояние
+  БД, порядок/батчи DML — нет).
+- Раскрытых решений нет: в TASK-файлах — только сигнатуры, TODO и
+  описания механизмов; `answers/` не создавалась.
+
+## Создание темы 37: Aggregate consistency: Order и OrderItems
+
+### Текущая задача
+Добавить тему 37: Aggregate consistency: Order и OrderItems.
+
+### Статус темы 37
+- [x] README.md
+- [x] TASK-01.md … TASK-10.md
+- [x] TASK01Test.java … TASK10Test.java
+- [x] mvn test
+
+### Следующий шаг
+Реализация заданий студентом (красная линия: 370 тестов, 367
+красных + 3 базовых ошибки тем 17/18).
+
+### Детали
+- Файлы: `tasks/37-aggregate-consistency/README.md` +
+  `TASK-01.md`…`TASK-10.md`; тесты
+  `src/test/java/com/example/jpalab/tasks/37-aggregate-consistency/`
+  (пакет `com.example.jpalab.tasks.t37`), 10 тестовых классов.
+- Артефакт студента (создаёт сам, минимальный starter в TASK-01):
+  `com.example.jpalab.service.OrderAggregateService` (бин
+  `orderAggregateService`, `@Service`), накопительный: 01 —
+  `Long createOrder(List<OrderItemDto>)`; 02–04 —
+  `addOrderItem`/`updateOrderItem`/`removeOrderItem`; 05–08 —
+  `OrderItemsSyncResult synchronizeOrderItems(Long,
+  List<OrderItemDto>)` + `void cancelOrder(Long)`; 09 — уточнение
+  `createOrder` (валидация productId); 10 —
+  `Object[] detachedOrderModification(Long, List<OrderItemDto>)`
+  (демонстрация ловушки с отчётом).
+- Стартовый код (main, без решений): enum `OrderStatus`
+  (NEW/CONFIRMED/CANCELLED), сущность `OrderItem` (таблица
+  `order_items`: id (IDENTITY), `@ManyToOne(LAZY) Product` (FK
+  `product_id`, nullable=false), `int quantity`, `BigDecimal price`
+  (19,2), `@ManyToOne Order` (FK `order_id`, nullable=false));
+  изменённая сущность `Order`: `product` стал nullable (безопасно:
+  темы 12/19 устанавливают product явно), добавлены поля
+  `status` (`@Enumerated(STRING)`, `@Builder.Default` = NEW),
+  `totalAmount` (BigDecimal 19,2, nullable), `items`
+  (`@OneToMany(mappedBy = "order", cascade = ALL, orphanRemoval =
+  true)`, `@Builder.Default`); DTO `OrderItemDto` (record: id,
+  productId, quantity, price), `OrderItemsSyncResult` (record:
+  created, updated, deleted, ignored); пустой
+  `OrderItemRepository`.
+- Сценарии 1:1: 01 — создание заказа с двумя элементами (cascade,
+  статус NEW); 02 — добавление нового элемента (DTO без id,
+  обратная ссылка, id первого элемента сохраняется); 03 —
+  обновление существующего (DTO со своим id: id строки сохраняется,
+  quantity/price обновляются, productId не применяется); 04 —
+  удаление элемента (orphanRemoval, заказ жив); 05 — полная
+  синхронизация (created=1, updated=1, deleted=1, ignored=0;
+  строка A не пересоздана, C удалён); 06 — пересчёт totalAmount
+  (30.00 = 3 × 10.00, dirty UPDATE строки orders); 07 —
+  отрицательное quantity → IllegalArgumentException до commit (откат:
+  «валидное» обновление A тоже не применяется); 08 — `cancelOrder`
+  (1 UPDATE orders) + synchronizeOrderItems по CANCELLED-заказу →
+  IllegalStateException (изменений нет); 09 — атомарность создания:
+  несуществующий productId → IllegalArgumentException, дельта строк
+  orders/order_items ноль (частичного сохранения нет); 10 —
+  detached-заказ: clear + добавление transient-элемента вне сессии
+  без merge — inMemorySize=1, dbCount=1, 0 DML (SqlCapture).
+- Фикстуры создаёт тест: товары `T37-<NN>-P#`; очистка
+  `delete from order_items` / `delete from orders` / `delete from
+  products where name like 'T37-%'` в @AfterEach (orders/
+  order_items — полная, прецедент темы 19). Тесты нетранзакционные
+  (@SpringBootTest): сценарные транзакции — внутри методов
+  студента, SQL — SqlCapture, состояние БД — native-SELECT
+  (JdbcTemplate).
+- Факты, подтверждённые экспериментально (Hibernate 6.4.4, Spring
+  Boot 3.2, H2): persist управляемого Order с элементами в
+  коллекции — 1 INSERT orders + N INSERT order_items (родитель
+  раньше детей — IDENTITY), status = 'NEW', total_amount = NULL;
+  изменение загруженной коллекции управляемого заказа на месте —
+  обновлённая строка: 1 UPDATE (id сохраняется), новая: 1 INSERT,
+  вынутая из коллекции: 1 DELETE (orphanRemoval), запись
+  totalAmount — 1 UPDATE orders; IAE внутри транзакции — полный
+  откат; несуществующий productId через прокси `getReference` —
+  нарушение FK `order_items.product_id` на flush
+  (`ConstraintViolationException`, Spring —
+  `DataIntegrityViolationException`), ничего не коммитится;
+  `setStatus(CANCELLED)` — 1 UPDATE orders, 0 UPDATE order_items;
+  изменение коллекции DETACHED-заказа вне сессии — 0 DML, в памяти
+  размер меняется, в БД изменений нет.
+- Красная линия: до реализации 10/10 красных (бина
+  'orderAggregateService' нет, сообщение «Задание не реализовано»);
+  полный прогон после добавления темы 37: Tests run: 370,
+  Failures: 367, Errors: 3 = базовая линия (360 тестов, 357F/3E) +
+  10 новых красных; регрессий в других темах нет (изменения
+  `Order` — nullable product + три новых поля — на существующие
+  тесты не влияют).
+- Границы (PROJECT_SPEC.md, «Границы тем»): НЕ дублирует тему 06
+  (базовый маппинг @OneToMany — готовый фон), тему 24 (поведение
+  LAZY-коллекций: без замеров SQL инициализации и stale-сценариев;
+  24/TASK-10 — общий механический факт «detached-коллекция не
+  сохраняется», 37/TASK-10 — тот же факт как ловушка агрегата
+  Order, без «второй фазы»-исправления), тему 30 (merge/detached
+  как жизненный цикл: здесь один конкретный сценарий с коллекцией,
+  merge не изучается), тему 31 (сравнение orphanRemoval vs cascade
+  = REMOVE: здесь orphanRemoval — рабочий инструмент сценария на
+  Order/OrderItem), тему 36 (синхронизация из DTO: другой агрегат и
+  другие DTO; у темы 36 синхронизация — единственный объект, здесь
+  — полная карта входов изменения агрегата + totalAmount +
+  CANCELLED + инвариант quantity + атомарность создания;
+  антипаттерн setItems() не повторяется), тему 19 (транзакции:
+  здесь атомарность — свойство агрегата,
+  propagation/noRollbackFor/REQUIRES_NEW не используются).
+- Раскрытых решений нет: в TASK-файлах — только сигнатуры, TODO и
+  описания механизмов; `answers/` не создавалась.
