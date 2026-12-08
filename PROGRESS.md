@@ -13,9 +13,9 @@
   нереализованных заданий; зелёных тестов до реализации нет)
 
 ## Текущее состояние
-- Тем: 37
-- TASK-файлов: 370
-- Тестовых классов: 370
+- Тем: 38
+- TASK-файлов: 380
+- Тестовых классов: 380
 - mvn test (после темы 28): Tests run: 280, Failures: 277, Errors: 3,
   Skipped: 0 — корректная красная линия (267+10 failures — красные
   линии нереализованных заданий; 3 ожидаемых error — базовая линия
@@ -69,6 +69,17 @@
   price), `OrderItemsSyncResult` (record: created, updated, deleted,
   ignored), пустой `OrderItemRepository`. Репо не содержит решений
   темы 37 и не содержит раскрытых решений ни по одной теме.
+- mvn test (после темы 38): Tests run: 380, Failures: 377, Errors: 3,
+  Skipped: 0 — та же корректная красная линия + 10 новых красных
+  тестов темы 38 (бина 'softDeleteUniqueService' нет); 3 errors —
+  та же базовая линия тем 17/18. Стартовый код темы 38: сущность
+  `User` (таблица `users`: id, email UNIQUE nullable, username
+  UNIQUE NOT NULL, deleted — без `@SQLDelete`/`@Where`), сущность
+  `UserSubscription` (таблица `user_subscriptions`: id, `@ManyToOne
+  (LAZY) User` (FK `user_id` UNIQUE), plan), `UserRepository`
+  (`findByEmail`/`findByUsername` — видят и удалённые строки),
+  `UserSubscriptionRepository` (`findByUserId`). Репо не содержит
+  решений темы 38 и не содержит раскрытых решений ни по одной теме.
 
 ## План завершения
 - [x] Тема 28: Dirty checking и snapshot
@@ -81,6 +92,7 @@
 - [x] Тема 35: Keyset pagination — опционально
 - [x] Тема 36: Collection synchronization from DTO
 - [x] Тема 37: Aggregate consistency: Order и OrderItems
+- [x] Тема 38: Soft delete и уникальные ограничения
 - [x] Финальный аудит и README
 
 ## Следующий шаг
@@ -859,5 +871,93 @@
   антипаттерн setItems() не повторяется), тему 19 (транзакции:
   здесь атомарность — свойство агрегата,
   propagation/noRollbackFor/REQUIRES_NEW не используются).
+- Раскрытых решений нет: в TASK-файлах — только сигнатуры, TODO и
+  описания механизмов; `answers/` не создавалась.
+
+## Создание темы 38: Soft delete и уникальные ограничения
+
+### Текущая задача
+Добавить тему 38: Soft delete и уникальные ограничения.
+
+### Статус темы 38
+- [x] README.md
+- [x] TASK-01.md … TASK-10.md
+- [x] TASK01Test.java … TASK10Test.java
+- [x] mvn test
+
+### Следующий шаг
+Реализация заданий студентом (красная линия: 380 тестов, 377
+красных + 3 базовых ошибки тем 17/18).
+
+### Детали
+- Файлы: `tasks/38-soft-delete-unique/README.md` +
+  `TASK-01.md`…`TASK-10.md`; тесты
+  `src/test/java/com/example/jpalab/tasks/38-soft-delete-unique/`
+  (пакет `com.example.jpalab.tasks.t38`), 10 тестовых классов.
+- Артефакт студента (создаёт сам, минимальный starter в TASK-01):
+  `com.example.jpalab.service.SoftDeleteUniqueService` (бин
+  `softDeleteUniqueService`, `@Service`), накопительный: 01 —
+  `int softDeleteByEmail(String)`; 02 — `Map createAfterSoftDeleteReport(String, String)`;
+  03 — `Map uniquenessScopeReport(String, String)`; 04 —
+  `Map findActiveByEmailReport(String)`; 05 — `Map restoreByEmailReport(String)`;
+  06 — `Map restoreReport(long, String)`; 07 — `Map softDeleteReleasingEmailReport(String, String)`;
+  08 — `Map softDeleteReleasingUsernameReport(String, String)`; 09 —
+  `Map uniqueFkReport(String, String, String)`; 10 —
+  `Map emailTrapReport(String, String)`.
+- Стартовый код (main, без решений): сущность `User` (таблица
+  `users`: id (IDENTITY), `email` (UNIQUE, nullable — альтернативная
+  стратегия опирается на то, что NULL не конфликтуют в
+  UNIQUE-колонке), `username` (UNIQUE, NOT NULL — NULL-стратегия
+  неприменима), `deleted` — БЕЗ `@SQLDelete`/`@Where`, soft delete —
+  явный UPDATE флага сервисом студента); сущность
+  `UserSubscription` (таблица `user_subscriptions`: id (IDENTITY),
+  `@ManyToOne(LAZY) User` (FK `user_id`, UNIQUE — одна подписка на
+  пользователя), `plan`); `UserRepository` (`findByEmail`/
+  `findByUsername` — без фильтра по флагу: на сущности нет `@Where`,
+  finder видит и удалённые строки); `UserSubscriptionRepository`
+  (`findByUserId`).
+- Сценарии 1:1: 01 — soft delete: UPDATE флага, строка остаётся в
+  БД с deleted=true, DELETE FROM users = 0 (SqlCapture); 02 —
+  новый User с тем же email после soft delete: created=false,
+  violation=true, activeByEmail=0, deletedByEmail=1 (ловушка
+  UNIQUE); 03 — обычный UNIQUE покрывает все физические строки:
+  дубль блокируется и среди активных (activeDuplicateBlocked=true),
+  и против удалённой строки (deletedDuplicateBlocked=true); 04 —
+  поиск только активных: для удалённого activeId=null/
+  activeCount=0/totalRowsByEmail=1, для активного — id найден;
+  05 — restore: та же строка (id), deleted=false, email сохранён;
+  06 — restore по id при занятом email: restored=true,
+  emailRestored=false, emailConflict=true, email остаётся NULL,
+  активный пользователь не затронут; 07 — soft delete с
+  освобождением email (NULL): emailReleased=true, новая строка с
+  тем же email, у старой email=null (deletedByEmail=0); 08 —
+  username NOT NULL: tombstone-замена (oldUsernameChanged=true,
+  не null и != оригиналу), оригинальный username занят новым
+  пользователем; 09 — уникальный FK: старая подписка выживает
+  (FK на логически удалённого родителя валиден), новый
+  пользователь с тем же email — своя подписка, subscriptionsTotal=2;
+  10 — ловушка + разрешение: occupiedByDeleted=true,
+  newUserCreated=false, restored=true (тот же id),
+  emailPreserved=true, активных с email — 1.
+- Фикстуры создаёт тест: `T38-<NN>-…` (email/username/plan);
+  очистка `delete from user_subscriptions` / `delete from users` в
+  @AfterEach (полная). Тесты нетранзакционные (@SpringBootTest):
+  сценарные транзакции — внутри методов студента +
+  `TransactionTemplate` для фикстур, SQL (задание 01) — SqlCapture,
+  состояние БД — native-SELECT (JdbcTemplate).
+- Красная линия: до реализации 10/10 красных (бина
+  'softDeleteUniqueService' нет, сообщение «Задание не реализовано»);
+  полный прогон после добавления темы 38: Tests run: 380,
+  Failures: 377, Errors: 3 = базовая линия (370 тестов, 367F/3E) +
+  10 новых красных; регрессий в других темах нет (новые таблицы
+  `users`/`user_subscriptions` и репозитории на существующие тесты
+  не влияют).
+- Границы (PROJECT_SPEC.md, «Границы тем»): НЕ дублирует тему 27
+  (soft delete — механика аннотаций `@SQLDelete`/`@Where` не
+  повторяется: на `User` их нет, soft delete здесь явный UPDATE;
+  объект `Memo` не используется), тему 12 (у `User` нет Auditing и
+  `@Version`), тему 39 (optimistic retry — конфликты UNIQUE здесь
+  детерминированные, не гонки); уникальный FK — только на связке
+  `User`/`UserSubscription`, общие каскады/связи — темы 05/06.
 - Раскрытых решений нет: в TASK-файлах — только сигнатуры, TODO и
   описания механизмов; `answers/` не создавалась.
