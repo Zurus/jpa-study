@@ -13,9 +13,9 @@
   нереализованных заданий; зелёных тестов до реализации нет)
 
 ## Текущее состояние
-- Тем: 38
-- TASK-файлов: 380
-- Тестовых классов: 380
+- Тем: 39
+- TASK-файлов: 390
+- Тестовых классов: 390
 - mvn test (после темы 28): Tests run: 280, Failures: 277, Errors: 3,
   Skipped: 0 — корректная красная линия (267+10 failures — красные
   линии нереализованных заданий; 3 ожидаемых error — базовая линия
@@ -80,6 +80,20 @@
   (`findByEmail`/`findByUsername` — видят и удалённые строки),
   `UserSubscriptionRepository` (`findByUserId`). Репо не содержит
   решений темы 38 и не содержит раскрытых решений ни по одной теме.
+- mvn test (после темы 39): Tests run: 390, Failures: 387, Errors: 3,
+  Skipped: 0 — та же корректная красная линия + 10 новых красных
+  тестов темы 39 (бина 'optimisticRetryService' нет); 3 errors —
+  та же базовая линия тем 17/18. Стартовый код темы 39: сущность
+  `IdempotencyRecord` (таблица `idempotency_records`: id,
+  `op_key` UNIQUE NOT NULL, `result`), `IdempotencyRecordRepository`
+  (`findByKey`); сущность `OperationLog` (таблица `operation_logs`:
+  id, `product_id` — обычное `Long` без JPA-ассоциации/FK — побочный
+  эффект фиксируется независимо и не откатывается вместе с основной
+  транзакцией, `kind`, `amount`), `OperationLogRepository`
+  (`findByProductId`); конкурентные сценарии — на существующем
+  `Product` (с `@Version`) и коллекции `items` (`ProductItem`).
+  Репо не содержит решений темы 39 и не содержит раскрытых решений
+  ни по одной теме.
 
 ## План завершения
 - [x] Тема 28: Dirty checking и snapshot
@@ -93,6 +107,7 @@
 - [x] Тема 36: Collection synchronization from DTO
 - [x] Тема 37: Aggregate consistency: Order и OrderItems
 - [x] Тема 38: Soft delete и уникальные ограничения
+- [x] Тема 39: Optimistic retry и идемпотентность
 - [x] Финальный аудит и README
 
 ## Следующий шаг
@@ -959,5 +974,119 @@
   `@Version`), тему 39 (optimistic retry — конфликты UNIQUE здесь
   детерминированные, не гонки); уникальный FK — только на связке
   `User`/`UserSubscription`, общие каскады/связи — темы 05/06.
+- Раскрытых решений нет: в TASK-файлах — только сигнатуры, TODO и
+  описания механизмов; `answers/` не создавалась.
+
+## Создание темы 39: Optimistic retry и идемпотентность
+
+### Текущая задача
+Добавить тему 39: Optimistic retry и идемпотентность.
+
+### Статус темы 39
+- [x] README.md
+- [x] TASK-01.md … TASK-10.md
+- [x] TASK01Test.java … TASK10Test.java
+- [x] mvn test
+
+### Следующий шаг
+Реализация заданий студентом (красная линия: 390 тестов, 387
+красных + 3 базовых ошибки тем 17/18).
+
+### Детали
+- Файлы: `tasks/39-optimistic-retry/README.md` +
+  `TASK-01.md`…`TASK-10.md`; тесты
+  `src/test/java/com/example/jpalab/tasks/39-optimistic-retry/`
+  (пакет `com.example.jpalab.tasks.t39`), 10 тестовых классов.
+- Артефакт студента (создаёт сам, минимальный starter в TASK-01):
+  `com.example.jpalab.service.OptimisticRetryService` (бин
+  `optimisticRetryService`, `@Service`), накопительный: 01 —
+  `Map conflictReport(Long, BigDecimal, BigDecimal)`; 02 —
+  `Map exceptionReport(Long)`; 03 —
+  `Map reloadAndRetryReport(Long, int)`; 04 —
+  `Map boundedRetryReport(Long, int, BigDecimal)`; 05 —
+  `Map idempotentCreateReport(String, BigDecimal)`; 06 —
+  `Map keyedOperationReport(String, Long, int)`; 07 —
+  `Map racingKeysReport(String, Long, int)`; 08 —
+  `Map multiProductConflictReport(Long, Long, BigDecimal, BigDecimal)`;
+  09 — `Map collectionSyncConflictReport(Long, String, BigDecimal)`;
+  10 — `Map sideEffectTrapReport(Long, Long, int)`.
+- Стартовый код (main, без решений): сущность `IdempotencyRecord`
+  (таблица `idempotency_records`: id (IDENTITY), `op_key` (UNIQUE,
+  NOT NULL, length 64) — idempotency-ключ, `result` (length 255) —
+  сериализованный результат операции для replay),
+  `IdempotencyRecordRepository` (`findByKey`); сущность
+  `OperationLog` (таблица `operation_logs`: id (IDENTITY),
+  `product_id` — обычное `Long` без JPA-ассоциации и FK — запись
+  журнала зафиксирована независимо и не откатывается вместе с
+  основной транзакцией (в этом и есть ловушка наивного retry),
+  `kind` (NOT NULL), `amount` (NOT NULL)), `OperationLogRepository`
+  (`findByProductId`); конкурентные сценарии — на существующей
+  сущности `Product` (с `@Version`, тема 12) и её коллекции `items`
+  (`ProductItem`, тема 36) — новый маппинг не добавлялся.
+- Сценарии 1:1: 01 — конфликт при одновременном обновлении
+  Product: читатель забирает копию v0, победитель коммитит первым
+  (цена, v0 -> v1), сохранение устаревшей копии проигравшим
+  отклонено (loserCaught=true, finalPrice/finalVersion — победителя,
+  loserPriceIgnored=true); 02 — тип конфликта на двух границах:
+  repository.save — `ObjectOptimisticLockingFailureException`,
+  em.merge — `OptimisticLockException` (причина у обоих —
+  `StaleObjectStateException`), цену поднимают только победители
+  (10.00 -> 12.00, version 0 -> 2); 03 — повторная загрузка и
+  повторная попытка: `stock += delta` от устаревшей копии
+  конфликтует, retry заново загружает и пере-применяет дельту к
+  свежей копии (дельта учтена один раз, attempts=2,
+  finalVersion=2); 04 — ограничение retry: «горячая» строка,
+  конкурент быстрее каждой попытки, стоп ровно на maxAttempts
+  (succeeded=false, exhausted=true, дельта не попала); 05 —
+  идемпотентная операция по природе: «создай, если отсутствует» по
+  имени — повтор не создаёт дубля (rowCountByName=1, тот же id);
+  06 — повторный вызов с тем же idempotency-ключом: `stock -= delta`
+  и `IdempotencyRecord` в одном commit'е, повтор с тем же ключом —
+  replay сохранённого результата (списание одно, одна запись по
+  ключу); 07 — retry для неидемпотентной операции: гонка двух
+  «запросов» с одним ключом — проигравший конфликтует (simple-имя
+  исключения в отчёте), перечитывает ключ -> replay, списание одно,
+  запись одна; 08 — конфликт при обновлении нескольких Product:
+  конфликт B откатывает и непострадавшее A (проверка по цене A
+  сразу после отката), retry пере-применяет оба изменения
+  (version A=1, B=2); 09 — конфликт при синхронизации коллекции:
+  attempt «цена + новый ProductItem» откатывается целиком (INSERT
+  элемента исчезает, 0 строк), retry заново добавляет элемент
+  (1 строка, finalVersion=2); 10 — ловушка: побочный эффект
+  (запись `OperationLog`) в собственном commit'е дублируется
+  наивным retry (2 записи при одном списании), безопасный паттерн
+  с idempotency-ключом — 1 запись; остатки в обеих фазах верные
+  (100 - delta).
+- Фикстуры создаёт тест: товары `T39-<NN>-widget` (08 —
+  `T39-08-alpha`/`T39-08-beta`), ключи `T39-<NN>-KEY`; очистка
+  `delete from operation_logs` / `delete from idempotency_records`
+  / `delete from product_items` / `delete from products where name
+  like 'T39-%'` в @AfterEach. Тесты нетранзакционные
+  (@SpringBootTest): сценарные транзакции — внутри методов
+  студента + `TransactionTemplate` (H2 READ COMMITTED), «гонки» —
+  детерминированная однопоточная симуляция отдельными
+  tx-транзакциями одного сервиса, состояние БД (цена/остаток/
+  version/счётчики строк) — native-SELECT (JdbcTemplate).
+- Красная линия: до реализации 10/10 красных (бина
+  'optimisticRetryService' нет, сообщение «Задание не реализовано»);
+  полный прогон после добавления темы 39: Tests run: 390,
+  Failures: 387, Errors: 3 = базовая линия (380 тестов, 377F/3E) +
+  10 новых красных; регрессий в других темах нет (новые таблицы
+  `idempotency_records`/`operation_logs` на существующие тесты не
+  влияют).
+- Границы (PROJECT_SPEC.md, «Границы тем»): НЕ дублирует тему 12
+  (`@Version` — базовая механика «версионный UPDATE, конфликт
+  существует» там; здесь объект изучения — что делать ПОСЛЕ
+  конфликта: reload + retry, лимит попыток, атомарность попытки;
+  задания 01/02 — минимальный вход), без `@Lock` и без
+  пессимистичной блокировки (тема 20 — блокировки строк здесь не
+  используются), НЕ дублирует тему 38 (конфликты UNIQUE там —
+  детерминированные ограничения на физические строки; UNIQUE
+  `op_key` здесь — только инфраструктура idempotency-ключа, гонка
+  разрешается версионным конфликтом + replay), тему 36
+  (collection synchronization — маппинг `Product.items` только фон
+  задания 09, объект изучения — атомарность версионного отката
+  INSERT), идемпотентность без внешних систем (одна БД + таблица
+  `idempotency_records`).
 - Раскрытых решений нет: в TASK-файлах — только сигнатуры, TODO и
   описания механизмов; `answers/` не создавалась.
