@@ -81,6 +81,15 @@ public class Product {
     @JoinColumn(name = "category_id")
     private Category category;
 
+    // Тема 41 (Идемпотентные операции БД): idempotency key создания — UNIQUE-
+    // колонка: повторный запрос с тем же значением не создаёт дубликат
+    // (задания 01/03/04/08: get-or-create, upsert, защита уникальным
+    // ограничением, конкурентный upsert). Стартовое состояние — null;
+    // NULL в UNIQUE-колонке не конфликтует (факт темы 38), существующие
+    // товары темы не затрагивает.
+    @Column(name = "external_sku", unique = true, length = 64)
+    private String externalSku;
+
     // Тема 15 (@ElementCollection): коллекции простых значений (стартовый код, не решение).
     // Методы-артефакты студента, работающие с ними, — в ProductElementCollectionService.
 

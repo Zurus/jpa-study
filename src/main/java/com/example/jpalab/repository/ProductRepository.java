@@ -8,6 +8,7 @@ import org.springframework.data.repository.query.Param;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Базовый репозиторий. Все специализированные методы (derived, JPQL, native,
@@ -28,4 +29,12 @@ public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpec
         BigDecimal getPrice();
         int getStockQuantity();
     }
+
+    /**
+     * Тема 41 (Идемпотентные операции БД): поиск по idempotency key создания
+     * (UNIQUE-колонке external_sku). Готовый derived-запрос — инфраструктура
+     * get-or-create (аналог IdempotencyRecordRepository.findByKey темы 39);
+     * сама идемпотентная логика — артефакт студента (IdempotentOperationsService).
+     */
+    Optional<Product> findByExternalSku(String externalSku);
 }

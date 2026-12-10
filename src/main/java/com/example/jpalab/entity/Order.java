@@ -72,4 +72,12 @@ public class Order {
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<OrderItem> items = new ArrayList<>();
+
+    // Тема 41 (Идемпотентные операции БД): idempotency key создания заказа —
+    // UNIQUE-колонка: повторный запрос с тем же clientOrderId возвращает уже
+    // созданный заказ, дубликаты заказа и его элементов не появляются
+    // (задание 02). Стартовое состояние — null; существующие заказы тем
+    // 12/19/37 колонку не заполняют и не затрагивает (NULL не конфликтуют).
+    @Column(name = "client_order_id", unique = true, length = 64)
+    private String clientOrderId;
 }
