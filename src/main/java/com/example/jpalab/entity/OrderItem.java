@@ -15,6 +15,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import jakarta.persistence.Version;
+
 import java.math.BigDecimal;
 
 /**
@@ -59,4 +61,15 @@ public class OrderItem {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "order_id", nullable = false)
     private Order order;
+
+    /**
+     * Тема 43 (Optimistic locking для агрегата): собственная версия
+     * строки order_items (стартовый код). Обновление элемента
+     * инкрементирует именно ЭТУ версию, а не версию корня Order
+     * (задание 10); конфликт при устаревшем обновлении элемента —
+     * задание 04.
+     */
+    @Version
+    @Column(name = "version")
+    private Long version;
 }

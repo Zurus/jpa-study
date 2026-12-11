@@ -19,6 +19,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import jakarta.persistence.Version;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -80,4 +82,13 @@ public class Order {
     // 12/19/37 колонку не заполняют и не затрагивает (NULL не конфликтуют).
     @Column(name = "client_order_id", unique = true, length = 64)
     private String clientOrderId;
+
+    // Тема 43 (Optimistic locking для агрегата): версионный номер
+    // корня агрегата Order. Стартовый код (не решение): при каждом
+    // UPDATE строки orders версия инкрементируется; устаревший
+    // (stale) UPDATE отклоняется конфликтом (задания 03, 05–09).
+    // Версия обновляется ТОЛЬКО у обновляемой строки (задание 10).
+    @Version
+    @Column(name = "version")
+    private Long version;
 }
