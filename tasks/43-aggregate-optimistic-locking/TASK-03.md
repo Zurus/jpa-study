@@ -33,7 +33,7 @@
   проверяет отчёт (имя исключения, conflictDetected, winnerStatusKept,
   staleStatusLost, finalVersion=1) и состояние БД: `status` = CONFIRMED,
   `version` = 1.
-- Команда проверки:
+- Тест для проверки:
 
 ```bash
 mvn -Dtest=com.example.jpalab.tasks.t43.TASK03Test#staleRootUpdateLosesWithConflict

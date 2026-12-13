@@ -29,7 +29,7 @@
   отчёт (имя исключения, conflictDetected, finalTotal=30.00,
   staleTotalLost, finalVersion=1) и состояние БД: `total_amount` =
   30.00, `version` = 1.
-- Команда проверки:
+- Тест для проверки:
 
 ```bash
 mvn -Dtest=com.example.jpalab.tasks.t43.TASK07Test#staleTotalUpdateLosesWithConflict

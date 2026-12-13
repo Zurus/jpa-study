@@ -41,7 +41,7 @@
   totalUnchanged, winnerStatusKept, finalVersion=1) и состояние БД:
   элементов ровно 1 (новый не появился), `total_amount` = 20.00,
   `status` = CONFIRMED, `version` = 1.
-- Команда проверки:
+- Тест для проверки:
 
 ```bash
 mvn -Dtest=com.example.jpalab.tasks.t43.TASK05Test#staleAddItemRollsBackOnConflict

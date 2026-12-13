@@ -138,7 +138,7 @@ public class OrderVersionService {
 }
 ```
 
-- Команда проверки:
+- Тест для проверки:
 
 ```bash
 mvn -Dtest=com.example.jpalab.tasks.t43.TASK01Test#orderVersionIncrementsOnStatusUpdate

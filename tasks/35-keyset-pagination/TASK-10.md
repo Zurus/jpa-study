@@ -2,7 +2,7 @@
 
 - Тема: Keyset pagination
 - Difficulty: 10/10
-- Что сделать: добавить метод
+- Что нужно сделать: добавить метод
   `List<Long> keysetDeepPage(String categoryName, int zeroBasedPage, int size)` —
   «перепрыгнуть» на N-ю страницу (deep link / «показать страницу 27») так,
   чтобы данные выбирались keyset-выборкой. Алгоритм:
@@ -13,7 +13,7 @@
   Результат обязан совпадать с чистой `LIMIT/OFFSET`-страницой — это и есть
   итоговое сравнение keyset с `Pageable`: OFFSET остаётся только в сэйке,
   сама страница — keyset.
-- Starter code:
+- Стартовый код:
 ```java
     /**
      * Тема 35, задание 10: deep-link — OFFSET только в разовом сэйке
@@ -28,7 +28,7 @@
 ```bash
 mvn -Dtest=com.example.jpalab.tasks.t35.TASK10Test#deepPageEqualsOffsetPage
 ```
-- Критерии приёмки:
+- Критерий приёмки:
   - страница №2 (0-индекс), size 3 — id товаров 7-9, ровно как OFFSET-страница;
   - страница №0 — первая keyset-страница (сэйк не требуется);
   - минимум 2 SELECT; `OFFSET` в SQL не больше одного (только сэйк);

@@ -45,7 +45,7 @@
   finalStatus="CONFIRMED") и состояние БД: `orders.version` = 1
   (после второго обновления), `order_items.version` = 1,
   `quantity` = 9, `status` = CONFIRMED.
-- Команда проверки:
+- Тест для проверки:
 
 ```bash
 mvn -Dtest=com.example.jpalab.tasks.t43.TASK10Test#childOnlyUpdateDoesNotInvalidateRootVersion

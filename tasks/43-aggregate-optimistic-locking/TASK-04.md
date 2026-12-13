@@ -30,7 +30,7 @@
   (имя исключения, conflictDetected, winnerQtyKept, staleQtyLost,
   finalVersion=1, rootVersionUnchanged) и состояние БД: `quantity` = 7,
   `order_items.version` = 1, `orders.version` = 0.
-- Команда проверки:
+- Тест для проверки:
 
 ```bash
 mvn -Dtest=com.example.jpalab.tasks.t43.TASK04Test#staleItemUpdateLosesWithConflict

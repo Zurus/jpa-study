@@ -31,7 +31,7 @@
   (0 → 1, incremented, quantityChanged, root 0 → 0, rootUnchanged) и
   состояние БД: `quantity` = 3, `order_items.version` = 1,
   `orders.version` = 0.
-- Команда проверки:
+- Тест для проверки:
 
 ```bash
 mvn -Dtest=com.example.jpalab.tasks.t43.TASK02Test#itemVersionIncrementsIndependentlyOfRoot

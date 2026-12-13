@@ -13,9 +13,9 @@
   нереализованных заданий; зелёных тестов до реализации нет)
 
 ## Текущее состояние
-- Тем: 44
-- TASK-файлов: 440
-- Тестовых классов: 440
+- Тем: 45
+- TASK-файлов: 440 (+ 60 CASE-файлов темы 45)
+- Тестовых классов: 500
 - mvn test (после темы 28): Tests run: 280, Failures: 277, Errors: 3,
   Skipped: 0 — корректная красная линия (267+10 failures — красные
   линии нереализованных заданий; 3 ожидаемых error — базовая линия
@@ -156,6 +156,58 @@
   `@PersistenceContext EntityManager`; стартовый код в TASK-01). Репо
   не содержит решений темы 44 и не содержит раскрытых решений ни по
   одной теме.
+- mvn test (после темы 45): Tests run: 450, Failures: 444, Errors: 6,
+  Skipped: 0 — та же корректная красная линия + 10 новых красных
+  тестов темы 45 (формат scenario debugging: кейс красный до
+  исправления заложенного бага и зелёный после; 3 из 10 падают с
+  error — CASE01 контекст не стартует без @Id, CASE09/CASE10 —
+  исключения рантайма). 3 базовых error тем 17/18 (t17.03/t17.04/
+  t18.02) — без изменений, регрессий нет.
+- mvn test (после кейсов 11–20 темы 45): Tests run: 460,
+  Failures: 450, Errors: 10, Skipped: 0 — та же корректная красная
+  линия + ещё 10 красных тестов темы 45 (кейсы 11–20: 6 failures +
+  4 errors — CASE11 колонка native-SQL, CASE14 контекст не стартует
+  (@Column на POJO), CASE16 NPE в конвертере, CASE18 нет
+  BI-таблицы меток). 10 error = базовые 3 тем 17/18 + 3 кейсов 01/
+  09/10 + 4 кейсов 11/14/16/18; регрессий нет.
+- mvn test (после кейсов 21–30 темы 45): Tests run: 470,
+  Failures: 458, Errors: 12, Skipped: 0 — та же корректная красная
+  линия + ещё 10 красных тестов темы 45 (кейсы 21–30: 8 failures +
+  2 errors — CASE24 LazyInitializationException у LAZY-коллекции вне
+  сессии, CASE29 LazyInitializationException при «утилизации» прокси
+  AssertJ). 12 error = базовые 3 тем 17/18 + 7 кейсов 01/09/10/11/
+  14/16/18 + 2 кейсов 24/29; регрессий нет. Зелёная линия кейсов
+  21–30 подтверждена отдельно (10/10) и дефектные файлы восстановлены.
+- mvn test (после кейсов 31–40 темы 45): Tests run: 480,
+  Failures: 464, Errors: 16, Skipped: 0 — та же корректная красная
+  линия + ещё 10 красных тестов темы 45 (кейсы 31–40: 6 failures +
+  4 errors — CASE32 TransactionRequiredException (self-invocation),
+  CASE34 NPE (EntityManager без @PersistenceContext), CASE38
+  DataIntegrityViolationException (уникальный email), CASE40
+  ObjectOptimisticLockingFailureException (lost update)). 16 error =
+  базовые 3 тем 17/18 + 13 кейсов 01–40 (01/09/10/11/14/16/18/24/29/
+  32/34/38/40); регрессий нет. Зелёная линия кейсов 31–40
+  подтверждена отдельно (10/10) и дефектные файлы восстановлены.
+- mvn test (после кейсов 41–50 темы 45): Tests run: 490,
+  Failures: 471, Errors: 19, Skipped: 0 — та же корректная красная
+  линия + ещё 10 красных тестов темы 45 (кейсы 41–50: 7 failures +
+  3 errors — CASE41 нарушение UNIQUE (повторный вызов не
+  идемпотентен), CASE46 LazyInitializationException (LAZY-поле за
+  пределами сессии), CASE49 DataIntegrityViolationException
+  (UNIQUE-индекс без фильтра)). 19 error = базовые 3 тем 17/18 +
+  13 кейсов 01–40 + 3 кейсов 41/46/49; регрессий нет. Зелёная линия
+  кейсов 41–50 подтверждена отдельно (10/10) и дефектные файлы
+  восстановлены.
+- mvn test (после кейсов 51–60 темы 45): Tests run: 500,
+  Failures: 478, Errors: 22, Skipped: 0 — та же корректная красная
+  линия + ещё 10 красных тестов темы 45 (кейсы 51–60: 7 failures +
+  3 errors — CASE51 нарушение FK (bulk-DELETE обходит cascade/
+  orphanRemoval), CASE55 нарушение UNIQUE email («копия» вместо
+  restore), CASE58 нарушение UNIQUE client_order_id (повторный
+  запрос не идемпотентен)). 22 error = базовые 3 тем 17/18 + 13
+  кейсов 01–40 + 3 кейсов 41/46/49 + 3 кейсов 51/55/58; регрессий
+  нет. Зелёная линия кейсов 51–60 подтверждена отдельно (10/10) и
+  дефектные файлы восстановлены.
 
 ## План завершения
 - [x] Тема 28: Dirty checking и snapshot
@@ -172,11 +224,17 @@
 - [x] Тема 39: Optimistic retry и идемпотентность
 - [x] Тема 40: Пессимистичная блокировка: reserve stock
 - [x] Финальный аудит и README
+- [x] Тема 45: кейсы 01–20 (scenario debugging)
+- [x] Тема 45: кейсы 21–30 (scenario debugging, третья десятка)
+- [x] Тема 45: кейсы 31–40 (scenario debugging, четвёртая десятка)
+- [x] Тема 45: кейсы 41–50 (scenario debugging, пятая десятка)
+- [x] Тема 45: кейсы 51–60 (scenario debugging, шестая десятка)
 
 ## Следующий шаг
-Тема 44 добавлена (см. «Создание темы 44»). Дальше — реализация
-заданий студентом (красная линия: 440 тестов, 437 красных + 3
-базовых ошибки тем 17/18).
+Тема 45 расширена до кейсов 01–60. Дальше — студент находит и
+исправляет баги: красная линия 500 тестов, 478 красных + 22 ошибки
+(базовые 3 ошибки тем 17/18 + 464F/13E кейсов 01–40 + 7F/3E кейсов
+41–50 + 7F/3E кейсов 51–60).
 
 ## Финальный аудит после добавления темы 36 (360 заданий)
 - Структура: 36 папок `tasks/` × (10 TASK-01…10 + README.md) и 36 папок тестов × 10
@@ -1679,3 +1737,433 @@ optimistic retry темы 39, пессимистичную блокировку 
   описания механизмов; `answers/` не создавалась.
 - Ссылки проверены: 10/10 команд TASK-файлов указывают на
   существующие классы и @Test-методы.
+
+## Создание темы 45: Scenario debugging (находим и чиним баги)
+
+### Текущая задача
+Добавить тему 45: scenario debugging — 10 кейсов, где дефектный
+стартовый код уже лежит в `src/main/java`, а тест заранее создан
+(красный до исправления, зелёный после). Каждый кейс — типичный
+production-сценарий из пройденных тем 01–36 (маппинг, dirty checking,
+JPQL, пагинация, bulk, проекции). Difficulty 1–10 строго
+возрастает. Решения в репо не раскрываются.
+
+### Статус темы 45
+- [x] README.md
+- [x] CASE-01.md … CASE-10.md
+- [x] CASE01Test.java … CASE10Test.java
+- [x] дефектный стартовый код в `src/main/java`
+- [x] mvn test (красная линия 10/10 подтверждена; зелёный после
+      исправления каждого бага подтверждён отдельно и откатан)
+- [x] CASE-11.md … CASE-20.md (вторая десятка, см. ниже)
+- [x] CASE11Test.java … CASE20Test.java
+- [x] дефектный стартовый код кейсов 11–20 в `src/main/java`
+- [x] mvn test (красная линия 10/10 второй десятки подтверждена;
+      зелёный 10/10 подтверждён и откатан; полный прогон 460 тестов
+      без регрессий)
+- [x] CASE-21.md … CASE-30.md (третья десятка, см. ниже)
+- [x] CASE21Test.java … CASE30Test.java
+- [x] дефектный стартовый код кейсов 21–30 в `src/main/java`
+- [x] mvn test (красная линия 10/10 третьей десятки подтверждена;
+      зелёный 10/10 подтверждён и откатан; полный прогон 470 тестов
+      без регрессий)
+- [x] CASE-31.md … CASE-40.md (четвёртая десятка, см. ниже)
+- [x] CASE31Test.java … CASE40Test.java
+- [x] дефектный стартовый код кейсов 31–40 в `src/main/java`
+- [x] mvn test (красная линия 10/10 четвёртой десятки подтверждена;
+      зелёный 10/10 подтверждён и откатан; полный прогон 480 тестов
+      без регрессий)
+
+### Следующий шаг
+Студент находит и исправляет баги всех 30 кейсов (красная линия:
+470 тестов, 458 красных + 12 ошибок = базовые 3 тем 17/18 + 3
+runtime-ошибки кейсов 01/09/10 + 4 ошибки кейсов 11/14/16/18 +
+2 ошибки кейсов 24/29).
+
+### Детали
+- Формат: в отличие от тем 01–44 (студент пишет код под TODO), здесь
+  студент НАХОДИТ и исправляет заложенный баг; тест менять нельзя,
+  чинится только `src/main/java`.
+- Маппинг-кейсы 01–04, 06: сущности живут в `com.jpalabbugs.c01`…`c06`
+  (вне основного скана, не влияют на темы 01–44); контекст кейса
+  поднимает только свои сущности через
+  `@DataJpaTest(excludeAutoConfiguration = JpaRepositoriesAutoConfiguration.class)`
+  + `@EntityScan("com.jpalabbugs.cXX")` на своей H2-базе (в этом
+  сборке Spring Boot 3.2.5 у @DataJpaTest нет атрибутов entities()/
+  repositoryExcludeFilters()).
+- Сервисные/запросные кейсы 05, 07–10: дефект в
+  `com.example.jpalab.service`/`repository` (префикс `Scenario…`),
+  работают на существующих `Product`/`Category`; фикстуры изолированы
+  именами `T45-<NN>-…`, очистка в `@AfterEach`.
+- Баги (дефектное состояние, стартовый код):
+  01 `Feedback` без `@Id` (контекст не стартует);
+  02 `Voucher` — `@SequenceGenerator(…, initialValue = 50)` (первый
+     номер 50, а не 1);
+  03 `Invoice.customer` — `@ManyToOne` без `@JoinColumn` (FK пишет в
+     `customer_id`, а схема требует `customer_ref`);
+  04 `Box.items` — `@OneToMany` без `mappedBy` (двойное владение:
+     Hibernate добавляет джойн-таблицу `case04_box_items` и дублирует
+     операции);
+  05 `ScenarioPricingService.updatePrice` — без `@Transactional`
+     (dirty checking не применяет смену цены);
+  06 `Playlist.tracks` — `@OneToMany(mappedBy=…)` без cascade
+     (`em.persist(playlist)` не сохраняет новые треки, id = null);
+  07 `ScenarioCategoryReportRepository` — `p.category.name` в WHERE
+     (неявный INNER JOIN отбрасывает осиротевшие товары до OR);
+  08 `ScenarioCatalogService.pageByPrice` — `PageRequest` без Sort
+     (страницы идут в естественном порядке БД);
+  09 `ScenarioStockService.restockByPrefix` — `@Modifying` без
+     транзакции (InvalidDataAccessApiUsageException);
+  10 `ScenarioProductReportRepository` — проекция несёт LAZY-связь
+     `p.category` (поля null, строки теряются, NPE в сервисе).
+- Красная линия подтверждена экспериментально (scratch-запуски, затем
+  удалены): 02 — первый id = 50 (allocationSize=50 без initialValue
+  сдвига не даёт); 04 — в схеме появляется `case04_box_items`;
+  06 — треки silent-loss, persist без исключения; 07 — size 3 вместо
+  5; 10 — проекция отдаёт null-поля и 2 строки вместо 3.
+- Зелёная линия подтверждена: каждый баг исправлен, 10/10 тестов
+  зелёные, затем исходные дефектные файлы восстановлены из бэкапа.
+
+### Кейсы 11–20 (вторая десятка, difficulty 1–10)
+
+- Формат тот же: дефектный код в `src/main/java`, тест красный до
+  исправления и зелёный после; тесты менять нельзя.
+- Маппинг-кейсы 14, 15, 18: сущности в `com.jpalabbugs.c14`/`c15`/`c18`
+  (тот же изолированный контекст, что у кейсов 01–04/06).
+- Кейс 12: сущность + конфиг модуля в `com.jpalabbugs.c12`, контекст
+  кейса — `@SpringBootTest(classes = IsolatedApp)` (автоконфигурация
+  без основного класса, `@EnableAutoConfiguration` + `@EntityScan` +
+  `@ComponentScan("com.jpalabbugs.c12")`), транзакции —
+  `TransactionTemplate`.
+- Сервисные/запросные кейсы 11, 13, 16–17, 19, 20: дефект в
+  `com.example.jpalab.*` (префикс `Scenario…`), на существующих
+  `Product`/`Category`; фикстуры `T45-<NN>-…`, очистка в `@AfterEach`.
+- Баги (дефектное состояние):
+  11 `ScenarioNativeReportRepository.findAboveStock` — native SQL с
+     именем Java-поля `stockQuantity` (в H2 колонка `stock_quantity`;`
+     запрос падает на уровне БД);
+  12 `LedgerEntry` без `@EntityListeners(AuditingEntityListener.class)`
+     и пустой `LedgerConfig` (нет `@EnableJpaAuditing`): `@Version`
+     работает, а `updated_at` после UPDATE остаётся null;
+  13 `ScenarioSpecFilterService.byCategory` — null-аргумент не
+     означает «фильтр не применяется»: `cb.equal(join.get("name"),
+     null)` + inner join дают пустой результат;
+  14 `Promo.price` — `@Column` на POJO `Money` (без `@Embeddable`):
+     контекст не стартует («Could not determine recommended JdbcType»);
+  15 `Doc` — `@Inheritance(SINGLE_TABLE)` без `@DiscriminatorColumn`:
+     Hibernate молча создаёт `DTYPE` со значениями-именами классов,
+     а отчётная схема требует `doctype` со значениями `PDF`/`ODT`;
+  16 `NoteTextConverter` — нет null-гварда: persist заметки без текста
+     роняет поток NPE («Cannot invoke String.trim()»);
+  17 `ScenarioFetchReportRepository` — derived-запрос + LAZY-категория:
+     партия из 4 товаров собирается 1 + N prepared statements
+     (тест требует ровно 1);
+  18 `Ticket.labels` — `@ElementCollection` без `@CollectionTable`:
+     Hibernate кладёт метки в `case18_ticket_labels`, а BI ждёт
+     `case18_label_values` (BI-запрос не находит таблицу);
+  19 `ScenarioPriceSyncService.syncPrices` — `@Transactional` без
+     `rollbackFor`: checked `ScenarioSyncException` не откатывает
+     транзакцию, допустимое изменение партии закоммичивается;
+  20 `ScenarioReserveService.reserveStock` — логика «FOR UPDATE →
+     sleep 150 мс → списать» вне транзакции: `@Lock(
+     PESSIMISTIC_WRITE)` на derived-методе даёт
+     InvalidDataAccessApiUsageException, оба потока не ждут друг
+     друга (два «успешных» резерва вместо одного).
+- Красная линия подтверждена (10/10; 6 failures + 4 errors):
+  11 «Столбец STOCKQUANTITY не найден»; 12 `updated_at` = null;
+  13 `filter(null, null)` = []; 14 контекст не стартует (JdbcType);
+  15 колонки `[PAGES, ID, DTYPE, TITLE]`, нет `DOCTYPE`;
+  16 NPE в конвертере; 17 «expected: 1L but was: 3L» (1 + N);
+  18 «Таблица CASE18_LABEL_VALUES не найдена»;
+  19 цена 50.00 закоммичена (ожидался откат к 100.00);
+  20 оба потока упали с «Query requires transaction be in progress».
+- Зелёная линия подтверждена: все 10 багов исправлены, 10/10 тестов
+  зелёные (включая CASE12Test по отдельности — свежий JVM), затем
+  исходные дефектные файлы восстановлены из бэкапа.
+- Детерминированность CASE12: `AuditingEntityListener` получает
+  `AuditingHandler` через СТАТИЧЕСКИЙ автовайр-кэш
+  `SpringBeanAutowiringSupport` — если в том же JVM раньше поднимался
+  контекст с `@EnableJpaAuditing` (основное приложение), auditing
+  «проявляется» и в изолированном контексте кейса. Поэтому дефект
+  сделан в сущности (нет слушателя) — красный держится и в пакетном
+  прогоне, и в одиночном; исправление включает оба звена
+  (слушатель на сущности + `@EnableJpaAuditing` в `LedgerConfig`).
+- Ошибки имён derived-запросов (проверено на этом стеке):
+  `findByNameLocked`/`findBatchByNamePrefix` разбираются Spring Data
+  3.2.5 как путь свойства (name.locked) и роняют контекст на старте —
+  в кейсах 17/20 используются только канонические имена
+  (`findByNameStartingWith`, `findByName`).
+- Стек-факты кейсов 11–20 дописаны в
+  `tasks/45-scenario-debugging/README.md`.
+- Раскрытых решений нет: в CASE-файлах 11–20 — только сценарий,
+  стартовый (дефектный) код, команда проверки и критерий приёмки;
+  `answers/` не создавалась.
+- Ссылки проверены: 10/10 команд CASE-11…20 указывают на
+  существующие классы и @Test-методы.
+
+### Кейсы 21–30 (третья десятка, difficulty 1–10)
+
+- Формат тот же: дефектный код в `src/main/java`, тест красный до
+  исправления и зелёный после; тесты менять нельзя.
+- Кейс 27 (маппинг): сущность `com.jpalabbugs.c27.Case27Document`
+  (тот же изолированный контекст, что у кейсов 01–04/06/14/15/18).
+- Кейсы 21/22: собственные инфраструктурные сущности `Case21AuditLog`
+  (таблица `case21_audit_log`) и `Case22Wallet` (таблица
+  `case22_wallet`) + репозитории; кейсы 23–26, 28–30 — на
+  существующих `Product`/`Category`/`Order`/`StockMove` без изменения
+  маппинга; фикстуры `T45-<NN>-…`, очистка в `@AfterEach`.
+- Баги (дефектное состояние):
+  21 `ScenarioAuditService.adjustStockAndAudit` — `writeAudit` с
+     `REQUIRES_NEW` вызывается напрямую внутри класса (self-invocation
+     без прокси): отдельная транзакция не возникает, строка аудита
+     откатывается вместе с основной операцией (count = 0);
+  22 `ScenarioWalletTransferService.transfer` — без `@Transactional`:
+     списание закоммичено собственной (авто-)транзакцией, контроль
+     «overdraft» после него отклоняет перевод — суммарный баланс
+     100.00 уходит в -50.00;
+  23 `ScenarioCategoryReportService.categoryProductCounts` — ленивая
+     коллекция `category.getProducts().size()` на каждую категорию:
+     1 + 3 SELECT-ов по `products` вместо одного запроса;
+  24 `ScenarioOrderItemsService.orderItemQuantities` — заказ загружен
+     мгновенно завершающимся вызовом репозитория, LAZY-коллекция
+     `Order.items` вычитывается вне сессии: LazyInitializationException
+     «could not initialize proxy - no Session» (ошибка);
+  25 `ScenarioStockCountService.countMovesForSymbol` —
+     `FlushModeType.COMMIT` + нет явного flush до native-SELECT:
+     подсчёт считает 2 вместо 3 (новый INSERT ещё не записан);
+  26 `ScenarioStockLoadService.loadStockMoves` — явный `em.flush()` в
+     цикле после каждой записи: 30 SEQUENCE-INSERT-ов = 30 SQL-
+     выражений вместо 1 (батч не набирается); контекст кейса даёт
+     `hibernate.jdbc.batch_size=10`;
+  27 `Case27Document` — нет `@Where`: JPQL возвращает «удалённые»
+     документы вместе с активными (обе строки физически в таблице);
+  28 `ScenarioProductUpdateService.updateStock` — сущность загружена
+     `findById` в чужой транзакции (detached), метода не обёрнут в
+     транзакцию: изменение молча теряется (в БД 10 вместо 42);
+  29 `ScenarioProductLookupService.findProductOrNull` —
+     `em.getReference` возвращает LAZY-прокси даже для
+     несуществующего id (никогда не null); при срабатывании
+     `isNull()` AssertJ вызывает `toString()` прокси вне сессии —
+     LazyInitializationException (ошибка);
+  30 `ScenarioProductMergeService.applyStockUpdates` — результат
+     `em.merge(detached)` пропущен, правки продолжаются на исходном
+     detached-объекте: в БД промежуточное 77 вместо итогового 88.
+- Красная линия подтверждена (10/10; 8 failures + 2 errors):
+  21 auditCount 0 вместо 1; 22 суммарный баланс -50.00 вместо 100.00;
+  23 «expected: 0L but was: 3L» (N+1 по `products`);
+  24 LazyInitializationException (Order.items, no Session);
+  25 «expected: 3L but was: 2L»;
+  26 «expected: 1L but was: 30L» (flush в цикле);
+  27 JPQL вернул [ACTIVE, DELETED] вместо [ACTIVE];
+  28 остаток 10 вместо 42;
+  29 LazyInitializationException (прокси Product#999999999, no
+  Session);
+  30 остаток 77 вместо 88.
+- Зелёная линия подтверждена: все 10 багов исправлены, 10/10 тестов
+  зелёные, затем исходные дефектные файлы восстановлены из бэкапа;
+  полный прогон 470 тестов без регрессий.
+- Стек-факты кейсов 21–30 дописаны в
+  `tasks/45-scenario-debugging/README.md` (включая: 30 SEQUENCE-
+  INSERT-ов с `batch_size=10` без flush в цикле = ОДНО SQL-выражение
+  по `SqlCapture` — prepared statement создаётся один раз на
+  батч-окно сущности; это же зафиксировано в фактах темы 26).
+- Раскрытых решений нет: в CASE-файлах 21–30 — только сценарий,
+  стартовый (дефектный) код, команда проверки и критерий приёмки;
+  `answers/` не создавалась.
+- Ссылки проверены: 10/10 команд CASE-21…30 указывают на
+  существующие классы и @Test-методы.
+
+## Создание темы 45: кейсы 31–40 (четвёртая десятка)
+
+### Текущая задача
+Дописать тему 45 до 40 кейсов: обязательная четвёртая десятка
+31–40 (orphanRemoval vs cascade remove; self-invocation
+@Transactional; bulk update и persistence context; custom repository
+без EntityManager; keyset pagination без tie-breaker; collection
+synchronization без проверки принадлежности; согласованность
+агрегата без атомарности; soft delete и уникальный email;
+optimistic retry с дублированием эффекта; reserve stock без
+блокировки). Формат прежний: один кейс = один тест, красный до
+исправления и зелёный после, решения не раскрывать.
+
+### Статус
+- [x] CASE-31.md … CASE-40.md
+- [x] CASE31Test.java … CASE40Test.java (пакет
+      `com.example.jpalab.tasks.t45`, 1 кейс = 1 @Test)
+- [x] дефектный стартовый код кейсов 31–40 в `src/main/java`
+- [x] mvn test: красная линия 10/10 (6F + 4E), зелёный 10/10
+      подтверждён и откатан; полный прогон 480 тестов: 464F + 16E
+      = базовые 3 (темы 17/18) + 458F/12E (кейсы 01–30) + 6F/4E
+      (кейсы 31–40), без регрессий
+- [x] README темы 45 обновлён (таблицы 31–40, правила 40/40,
+      стек-факты 31–40)
+- [x] ссылки проверены: команды CASE-31…40 указывают на
+      существующие классы и @Test-методы
+
+### Следующий шаг
+Студент находит и исправляет баги всех 40 кейсов (красная линия:
+480 тестов, 464 красных + 16 ошибок).
+
+### Детали
+- Файлы: `tasks/45-scenario-debugging/CASE-31.md` … `CASE-40.md`;
+  тесты `src/test/java/com/example/jpalab/tasks/45-scenario-debugging/`
+  (пакет `com.example.jpalab.tasks.t45`).
+- Дефектный стартовый код (все — `src/main/java`):
+  - 31: пакет `com/jpalabbugs/c31/` (`Report31`, `Section31`) —
+    `cascade = REMOVE` без orphanRemoval;
+  - 32: `service/ScenarioStockAdjustService.java` —
+    self-invocation @Transactional-метода (TransactionRequiredException);
+  - 33: `service/ScenarioBulkPromoService.java` — bulk UPDATE, затем
+    save перезаписывает bulk-изменение (119.90 вместо 129.90);
+  - 34: `repository/ScenarioStockValueRepositoryCustomImpl.java`
+    (+ `ScenarioStockValueRepositoryCustom`, база
+    `ScenarioStockValueRepository`) — поле EntityManager без
+    `@PersistenceContext` (NPE);
+  - 35: `service/ScenarioKeysetCatalogService.java` — keyset без
+    tie-breaker на неединственном поле (8 вместо 11, 2 строки
+    потеряны);
+  - 36: `service/ScenarioProductItemsSyncService.java` — перепись
+    элементов без проверки принадлежности (999 на чужом продукте);
+  - 37: `service/ScenarioOrderTotalService.java` — createOrder без
+    @Transactional (заказ=1, строк=0, остаток=10);
+  - 38: `service/ScenarioAccountService.java` — soft delete не
+    освобождает уникальный email (DataIntegrityViolationException);
+  - 39: `service/ScenarioDiscountService.java` — retry повторяет
+    применение скидки (81.00 вместо 90.00); сущность
+    `entity/IdempotencyRecord.java` + `repository/IdempotencyRecordRepository.java`;
+  - 40: `service/ScenarioStockReservationService.java` +
+    `repository/ScenarioStockReservationRepository.java` — параллельный
+    find→проверка→save без блокировки (остаток -3 вместо 0).
+- Существующий `entity/Case32StockItem.java` дополнен конструктором
+  `(String, int)`, который использует CASE32Test (без него тесты
+  темы не компилировались).
+- Падения до исправления (подтверждено прогоном): CASE31 —
+  sectionsInDb = 2 вместо 1; CASE32 — TransactionRequiredException;
+  CASE33 — price = 119.90 вместо 129.90; CASE34 — NPE (EntityManager
+  null); CASE35 — total = 8 вместо 11; CASE36 — цена 999.00 на
+  чужом продукте; CASE37 — orderCount = 1, lineCount = 0; CASE38 —
+  DataIntegrityViolationException; CASE39 — total = 81.00 вместо
+  90.00; CASE40 — ObjectOptimisticLockingFailureException (побочный
+  эффект: остаток -3).
+- Стек-факт (кейс 31): на этом стеке orphan-удаление ребёнка,
+  вынутого из коллекции управляемого родителя, выполняется только
+  при `orphanRemoval = true` + каскаде PERSIST/MERGE;
+  `cascade = REMOVE` (с или без orphanRemoval) orphan-DELETE не
+  даёт. Поэтому ожидаемая форма исправления кейса 31 — маппинг в
+  стиле темы 31 (PERSIST/MERGE + orphanRemoval).
+- Ссылки проверены: 10/10 команд CASE-31…40 указывают на
+  существующие классы и @Test-методы.
+- Раскрытых решений нет: в CASE-файлах 31–40 — только сценарий,
+  стартовый (дефектный) код, команда проверки и критерий приёмки;
+  `answers/` не создавалась.
+
+## Создание темы 45: кейсы 41–50 (пятая десятка)
+
+### Текущая задача
+Дописать тему 45 до 50 кейсов: обязательная пятая десятка 41–50
+(идемпотентная операция с повторным вызовом; transactional outbox
+без транзакции; optimistic locking агрегата без @Version; batch
+update с частичным сбоем; пагинация с фильтром и неустойчивым
+порядком; read model с LAZY-полем; auditing без @EnableJpaAuditing;
+целостность данных без ограничения; индекс без фильтра;
+синхронизация коллекции с дубликатами). Формат прежний: один кейс =
+один тест, красный до исправления и зелёный после, решения не
+раскрывать.
+
+### Статус
+- [x] CASE-41.md … CASE-50.md
+- [x] CASE41Test.java … CASE50Test.java (пакет
+      `com.example.jpalab.tasks.t45`, 1 кейс = 1 @Test)
+- [x] дефектный стартовый код кейсов 41–50 в `src/main/java`
+- [x] mvn test: красная линия 10/10 (7F + 3E), зелёный 10/10
+      подтверждён и откатан; полный прогон 490 тестов: 471F + 19E
+      = базовые 3 (темы 17/18) + 464F/13E (кейсы 01–40) + 7F/3E
+      (кейсы 41–50), без регрессий
+- [x] README темы 45 обновлён (таблицы 41–50, правила 50/50,
+      стек-факты 41–50)
+- [x] ссылки проверены: команды CASE-41…50 указывают на
+      существующие классы и @Test-методы
+
+### Следующий шаг
+Тема 45 завершена (50 кейсов). Студент находит и исправляет баги
+(красная линия: 490 тестов, 471 красных + 19 ошибок).
+
+### Детали
+- Файлы: `tasks/45-scenario-debugging/CASE-41.md` … `CASE-50.md`;
+  тесты `src/test/java/com/example/jpalab/tasks/45-scenario-debugging/`
+  (пакет `com.example.jpalab.tasks.t45`).
+- Дефектный стартовый код (все — `src/main/java`):
+  - 41: `service/ScenarioIdempotentCatalogService.java` —
+    upsert всегда создаёт новую строку (повторный вызов роняет
+    нарушение UNIQUE `products.external_sku`);
+  - 42: `service/ScenarioOutboxEventWriter.java` —
+    `@Transactional(propagation = REQUIRES_NEW)`: событие
+    закоммичено, а заказ откатился («сиротское» событие);
+  - 43: `entity/Case43Invoice.java` + `entity/Case43InvoiceLine.java`
+    (+ `repository/Case43InvoiceRepository.java`) — у агрегата нет
+    @Version: устаревший merge молча затирает чужое изменение
+    строки (lost update);
+  - 44: `service/ScenarioProductBatchUpdateService.java` —
+    try/catch в цикле проглатывает сбой строки: пакет частично
+    применяется и закоммичивается;
+  - 45: `service/ScenarioPriceReportService.java` — «дедупликация»
+    экспорта по ключу сортировки (цене) через LinkedHashMap:
+    выбрасывает товары, делящие цену (3 вместо 5);
+  - 46: `service/ScenarioCatalogReadModelService.java` — LAZY-поле
+    `category` читается после завершения транзакции загрузки
+    (LazyInitializationException);
+  - 47: пакет `com/jpalabbugs/c47/` (`Case47AuditEntry` —
+    @EntityListeners + @Version + @LastModifiedDate; `Case47Config`
+    — без @EnableJpaAuditing): `updated_at` остаётся пустым;
+  - 48: `entity/Case48Account.java` — у `account_number` нет
+    unique: прямой SQL вставляет дубликат мимо сервиса;
+  - 49: `entity/Case49SlotClaim.java` (+ `service/
+    ScenarioSlotClaimService.java`) — UNIQUE-индекс по `claim_key`
+    без фильтра: неактивная (историческая) строка блокирует новую
+    фиксацию;
+  - 50: `service/ScenarioCourseEnrollmentService.java` (+
+    `entity/Case50Student.java`, `entity/Case50Course.java`,
+    `repository/Case50StudentRepository.java`,
+    `repository/Case50CourseRepository.java`) — дубликат id во
+    входном списке даёт вторую ссылку на студента (дубль в
+    `case50_course_students`).
+- Падения до исправления (подтверждено прогоном): CASE41 —
+  ConstraintViolationException на повторном INSERT; CASE42 — в
+  `outbox_events` событие с event_id (count 1 вместо 0); CASE43 —
+  «Expecting code to raise a throwable» (merge без версии не
+  бросает, amount затёрт 100.00 вместо 200.00); CASE44 — цены
+  применены (11.11 вместо 10.00) и исключения нет; CASE45 —
+  hasSize(3) вместо 5 (товары с ценой 15.00 выкинуты); CASE46 —
+  LazyInitializationException (Category#50, no Session); CASE47 —
+  `updated_at` null (и AuditingHandler в модульном контексте нет);
+  CASE48 — прямой INSERT дубликата прошёл (rejected=false);
+  CASE49 — DataIntegrityViolationException на повторной фиксации;
+  CASE50 — DataIntegrityViolationException при flush (две строки
+  на студента в join-таблице).
+- Стек-факты (проверено, записаны в README темы 45):
+  - кейс 43: версии нужны на строках, которые реально обновляют;
+    merge устаревшей копии несёт в UPDATE только состояние
+    ИНИЦИАЛИЗИРОВАННЫХ коллекций — неинициализированная LAZY-
+    коллекция строки не затрагивает;
+  - кейс 47: (1) @LastModifiedDate заполняется только при реальном
+    UPDATE — без @Version UPDATE не исполняется; (2) spring-aspects
+    регистрирует ГЛОБАЛЬНЫЙ AspectJ-аспект AnnotationBeanConfigurerAspect:
+    если раньше в JVM стартовал контекст с @EnableJpaAuditing, он
+    проинжектит AuditingHandler во ВСЕ инстансы AuditingEntityListener
+    — чужой auditing «проявляется» в изолированном модуле;
+    детерминированность кейса в обоих порядках запуска (свежий JVM /
+    основной контекст раньше) обеспечена проверкой собственного
+    AuditingHandler именно в модульном контексте;
+  - кейс 49: UNIQUE-индекс H2 не знает про `active`; при
+    освобождении ключа (claim_key = NULL) внутри одной транзакции
+    INSERT новой строки исполняется ДО UPDATE старой — без
+    saveAndFlush нарушение уникальности.
+- Зелёная линия подтверждена для всех 10 кейсов (10/10) и дефектные
+  файлы восстановлены; кейс 47 проверен отдельно в обоих порядках
+  (свежий JVM: красный→зелёный после фикса; основной контекст
+  раньше: красный→зелёный после фикса).
+- Ссылки проверены: 10/10 команд CASE-41…50 указывают на
+  существующие классы и @Test-методы.
+- Раскрытых решений нет: в CASE-файлах 41–50 — только сценарий,
+  стартовый (дефектный) код, команда проверки и критерий приёмки;
+  `answers/` не создавалась.

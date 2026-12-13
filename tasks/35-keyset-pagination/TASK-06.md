@@ -2,7 +2,7 @@
 
 - Тема: Keyset pagination
 - Difficulty: 6/10
-- Что сделать: добавить метод
+- Что нужно сделать: добавить метод
   `Object[] stabilityAfterDelete(String categoryName, Long idToDelete,
   int offsetPageNumber, Long cursorId, int size)` — демонстрация главного
   свойства keyset-пагинации. Внутри ОДНОЙ транзакции: (1) прочитать keyset-
@@ -11,7 +11,7 @@
   (3) перечитать обе страницы и вернуть
   `Object[]{keysetBefore, keysetAfter, offsetBefore, offsetAfter}`
   (четыре `List<Long>`).
-- Starter code:
+- Стартовый код:
 ```java
     /**
      * Тема 35, задание 06: устойчивость к удалению строки до курсора.
@@ -27,7 +27,7 @@
 ```bash
 mvn -Dtest=com.example.jpalab.tasks.t35.TASK06Test#stabilityAfterDelete
 ```
-- Критерии приёмки:
+- Критерий приёмки:
   - `keysetAfter` равно `keysetBefore` — страница закреплена значением курсора;
   - `offsetAfter` НЕ равно `offsetBefore` — OFFSET-страница «сдвинулась»:
     строка, уже показанная на предыдущей странице, появилась повторно,

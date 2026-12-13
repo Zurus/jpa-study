@@ -2,7 +2,7 @@
 
 - Тема: Keyset pagination
 - Difficulty: 8/10
-- Что сделать: добавить метод
+- Что нужно сделать: добавить метод
   `List<Long> pageBeforePrice(String categoryName, BigDecimal beforePrice,
   Long beforeId, int size)` — симметрично заданию 07, но назад: до `size` id
   товаров категории, идущих в порядке (цена ASC, id ASC) непосредственно
@@ -11,7 +11,7 @@
   `(p.price < :bp) OR (p.price = :bp AND p.id < :bi)`.
   Запросить нужно по УБЫВАНИЮ (цена DESC, id DESC) с LIMIT, затем развернуть
   результат в памяти. Один SELECT.
-- Starter code:
+- Стартовый код:
 ```java
     /**
      * Тема 35, задание 08: предыдущая страница по составному курсору.
@@ -27,7 +27,7 @@
 ```bash
 mvn -Dtest=com.example.jpalab.tasks.t35.TASK08Test#compositeCursorPrevious
 ```
-- Критерии приёмки:
+- Критерий приёмки:
   - курсор внутри группы равных цен — в странице нет курсорной строки,
     и нет строк той же цены, идущих после неё;
   - курсор на ПЕРВОМ товаре своей цены — продолжение уходит в предыдущую

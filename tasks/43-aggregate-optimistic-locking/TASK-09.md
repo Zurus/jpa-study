@@ -47,7 +47,7 @@
   winnerSync="A", loserSync="B", loserConflict, finalItemCount=2,
   finalTotal=35.00, loserOperationsRolledBack=2) и состояние БД:
   элементов ровно 2, `total_amount` = 35.00, `version` = 1.
-- Команда проверки:
+- Тест для проверки:
 
 ```bash
 mvn -Dtest=com.example.jpalab.tasks.t43.TASK09Test#concurrentSyncLoserIsFullyRolledBack
